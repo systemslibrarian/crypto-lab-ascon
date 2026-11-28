@@ -60,7 +60,7 @@ app.innerHTML = `
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
-      <p class="cl-hero-why-text">Billions of constrained devices — meters, sensors, RFID tags — can't afford AES hardware or side-channel masking. Ascon is the NIST-chosen standard built for them: tiny state, naturally constant-time, one primitive for AEAD, hashing, and XOF.</p>
+      <p class="cl-hero-why-text">Ascon uses a 320-bit permutation for authenticated encryption, hashing and extendable output on constrained devices. Its bitsliced S-box uses fixed bitwise operations. Timing and physical leakage depend on the implementation and device.</p>
     </aside>
   </header>
 
@@ -95,7 +95,7 @@ app.innerHTML = `
         <p>Each round transforms the 320-bit state in three steps (use the <em>Step one layer</em> button above to watch each one flip bits individually):</p>
         <ol>
           <li><strong>Add round constant</strong> — XOR a per-round constant into word x2, so the 12 (or 8) rounds are not identical.</li>
-          <li><strong>Substitution layer</strong> — a 5-bit S-box applied in parallel to all 64 bit-columns (one bit from each of x0…x4). It is <em>bitsliced</em> with AND/XOR/NOT only — no lookup tables — which is why Ascon is naturally constant-time.</li>
+          <li><strong>Substitution layer</strong> — a 5-bit S-box applied in parallel to all 64 bit-columns (one bit from each of x0…x4). Its <em>bitsliced</em> AND/XOR/NOT operations avoid secret-indexed S-box tables and secret-dependent branching in this step.</li>
           <li><strong>Linear diffusion</strong> — each word is XORed with two rotated copies of itself, spreading every bit across the word:</li>
         </ol>
         <pre class="mono small codeblock">x0 ^= (x0 &gt;&gt;&gt; 19) ^ (x0 &gt;&gt;&gt; 28)
@@ -192,8 +192,8 @@ x4 ^= (x4 &gt;&gt;&gt;  7) ^ (x4 &gt;&gt;&gt; 41)</pre>
           <tr><td>State size</td><td>320 bits</td><td>~2200 bits (128-bit block + 1920-bit key schedule + GHASH)</td><td>512 bits</td></tr>
           <tr><td>Code size</td><td><strong>Smallest</strong></td><td>Medium</td><td>Small</td></tr>
           <tr><td>Hardware deps</td><td>None</td><td>AES-NI for speed</td><td>None</td></tr>
-          <tr><td>Side-channel</td><td><strong>Strong</strong> (constant-time natural)</td><td>Needs AES-NI or masking</td><td>Strong</td></tr>
-          <tr><td>NIST standard</td><td>NIST SP 800-232</td><td>FIPS 197 + 800-38D</td><td>RFC 8439</td></tr>
+          <tr><td>Implementation considerations</td><td>Bitsliced S-box avoids secret-indexed tables</td><td>AES instructions or constant-time software can avoid secret-indexed tables</td><td>ChaCha uses additions, rotations and XOR</td></tr>
+          <tr><td>Specification</td><td>NIST SP 800-232</td><td>FIPS 197 + 800-38D</td><td>RFC 8439</td></tr>
           <tr><td>Target</td><td>IoT / embedded</td><td>General-purpose</td><td>General-purpose</td></tr>
         </tbody>
       </table>
@@ -207,16 +207,14 @@ x4 ^= (x4 &gt;&gt;&gt;  7) ^ (x4 &gt;&gt;&gt; 41)</pre>
 AES-256-GCM:
   ROM: ~2KB code
   RAM: 128-bit block + 1920-bit key schedule
-  Side-channel: needs masking, adds 3-4x overhead
-  Power: higher per byte
+  Timing depends on the AES and GHASH implementations.
 
 Ascon-AEAD128:
   ROM: ~500 bytes code
   RAM: 320-bit state
-  Side-channel: naturally constant-time
-  Power: lower per byte
+  S-box: fixed bitwise operations without secret-indexed lookups.
 
--> Ascon chosen as NIST Lightweight Standard.</pre>
+Measure energy per byte and evaluate timing, power and electromagnetic leakage on the target device.</pre>
       <ul>
         <li>Automotive CAN bus encryption</li>
         <li>RFID tag authentication</li>

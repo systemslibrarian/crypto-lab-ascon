@@ -19,7 +19,7 @@ export function sectionHtml(num: number): string {
   return `
     <section class="panel" id="exhibit-bench">
       <h2><span class="ex-num" aria-hidden="true">${num}</span> Benchmark — On Your Machine, Honestly</h2>
-      <p>This demo implements Ascon with <code>BigInt</code> so every 64-bit operation is legible — and slow. Your browser's <code>crypto.subtle</code> AES-GCM runs on native code with hardware AES instructions. Race them on ${PAYLOAD_BYTES / 1024} KiB and see the gap for yourself; then remember the smart water meter, where AES needs hardware Ascon doesn't have.</p>
+      <p>This benchmark times the lab’s JavaScript <code>BigInt</code> Ascon implementation and this browser’s <code>crypto.subtle</code> AES-GCM implementation on the same ${PAYLOAD_BYTES / 1024} KiB payload. The browser selects its AES implementation and may use hardware acceleration. The chart measures throughput. Timing, power and electromagnetic leakage require separate evaluations.</p>
       <div class="controls">
         <button id="bench-run" type="button">Run Benchmark</button>
       </div>

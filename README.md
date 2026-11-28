@@ -18,7 +18,7 @@ Browser-based demo of Ascon, the NIST Lightweight Cryptography Standard (NIST SP
 ## When to Use It
 - Understanding why NIST needed a lightweight standard beyond AES.
 - Teaching sponge-based cryptography vs block/stream ciphers.
-- Comparing side-channel resistance profiles in constrained devices.
+- Comparing implementation choices for constrained devices. The bitsliced S-box avoids secret-indexed table lookups. Timing, power and electromagnetic leakage must be evaluated on the target device. [NIST SP 800-232](https://doi.org/10.6028/NIST.SP.800-232)
 - Evaluating Ascon for IoT and embedded deployments.
 - Not for high-throughput server encryption where AES-GCM hardware acceleration is available.
 - Do NOT use this BigInt-based browser build as production crypto — it is a teaching demo, not a hardened native implementation.

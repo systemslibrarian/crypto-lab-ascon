@@ -175,7 +175,8 @@ function decryptCiphertext(state: AsconState, ciphertext: Uint8Array): {
 }
 
 /**
- * Constant-time byte array comparison.
+ * For equal lengths, compare all bytes without a mismatch-dependent early return.
+ * JavaScript does not guarantee elapsed timing for this loop.
  */
 export function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) {

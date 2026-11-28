@@ -38,7 +38,7 @@ export function fragmentHtml(): string {
       ${toggles}
       <span class="sbox-values" id="sb-values"></span>
     </div>
-    <p class="legend">Toggle inputs on the left; outputs on the right are computed live by AND/XOR/NOT only — no lookup table, no data-dependent branch, which is why Ascon is constant-time by construction.</p>
+    <p class="legend">Toggle inputs on the left; outputs on the right are computed live by AND/XOR/NOT only — the S-box has no secret-indexed lookup or input-dependent branch. This display illustrates the logic. Measuring timing or physical leakage requires an implementation on the target platform.</p>
   `;
 }
 

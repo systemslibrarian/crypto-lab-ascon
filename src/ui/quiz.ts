@@ -37,7 +37,7 @@ const QUESTIONS: QuizQuestion[] = [
     options: ['1 round', '3–4 rounds', 'All 12 rounds', 'It never reaches half'],
     answer: 1,
     explain:
-      'The S-box mixes each bit into its 5-bit column and the linear layer spreads it across words; the difference reaches ~50% density in about 3–4 rounds — the margin beyond that is the safety buffer.',
+      'The S-box mixes each bit into its 5-bit column and the linear layer spreads it across words; this sample reaches about 50% differing bits in roughly 3–4 rounds. Diffusion in this sample does not establish a secure round count.',
     tryIt: 'Watch it: Exhibit 2 → Plant the Seed → Step One Round, and read the per-round log.',
   },
   {
@@ -53,7 +53,7 @@ const QUESTIONS: QuizQuestion[] = [
     tryIt: 'Break it: Exhibit 4 → Encrypt Both — SAME Nonce.',
   },
   {
-    question: 'Why is Ascon’s S-box naturally constant-time?',
+    question: 'Which feature helps an Ascon implementation avoid table-based timing leakage?',
     options: [
       'It is computed from AND/XOR/NOT only — no table lookups or secret-dependent branches',
       'It runs in dedicated hardware',
@@ -61,7 +61,7 @@ const QUESTIONS: QuizQuestion[] = [
     ],
     answer: 0,
     explain:
-      'Table-based S-boxes (like unaccelerated AES) can leak secrets through cache timing. Ascon’s S-box is a fixed sequence of bitwise operations, so it takes the same time regardless of the data.',
+      'The fixed bitwise circuit avoids secret-indexed memory accesses in this S-box. The compiler, runtime and hardware affect timing. Power and electromagnetic leakage require their own evaluation.',
     tryIt: 'Inspect it: Exhibit 1 → S-box microscope — the outputs are computed live from the same gate logic.',
   },
 ];
