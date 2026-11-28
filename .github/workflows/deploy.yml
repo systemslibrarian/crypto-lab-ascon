@@ -17,7 +17,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  reviewed-artifact:
+    name: Verify the reviewed site and its production files
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '7320b12bb513885b15db8754000dd5ff91298970'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Require the reviewed revision and workflow-only changes
+        run: |
+          test "$(git rev-parse HEAD^)" = "68c7756b4d636bf79ee2ed2932feea93b800edff"
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the correction checks
+        run: |
+          npx --no-install vitest run test/permutation.test.ts test/hash.test.ts test/xof.test.ts
+      - run: npm run build
+      - name: Match every production file to the tested build
+        working-directory: dist
+        run: |
+          set -eu -o pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = "ca900f196a6ad0052e5e1d62a6fa23e536f74cb6b9f38c320134a069f196cb1c"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish-reviewed-artifact:
+    name: Publish the verified site
+    needs: reviewed-artifact
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5
+
   build:
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '7320b12bb513885b15db8754000dd5ff91298970'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
