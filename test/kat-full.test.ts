@@ -72,7 +72,7 @@ function parseHashVectors(): HashVector[] {
   return vectors;
 }
 
-describe('Full official KAT vectors', () => {
+describe('Bundled Ascon reference KAT vectors', () => {
   it('passes all Ascon-AEAD128 vectors', () => {
     const vectors = parseAeadVectors();
     expect(vectors.length).toBeGreaterThan(0);

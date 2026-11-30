@@ -49,12 +49,12 @@ app.innerHTML = `
     <div class="cl-hero-main">
       <h1 class="cl-hero-title">Ascon</h1>
       <p class="cl-hero-sub">NIST Lightweight Cryptography · NIST SP 800-232</p>
-      <p class="cl-hero-desc">Watch the 320-bit permutation diffuse, then run real Ascon-AEAD128 encryption, Ascon-Hash256, and the XOF — all built from the spec and verified against the official NIST KAT vectors.</p>
+      <p class="cl-hero-desc">Watch the 320-bit permutation diffuse, then run real Ascon-AEAD128 encryption, Ascon-Hash256, and the XOF — implemented from NIST SP 800-232 and tested against Ascon reference vectors.</p>
       <ul class="badges" aria-label="At a glance">
         <li>320-bit state</li>
         <li>128-bit key &amp; tag</li>
         <li>AEAD · Hash · XOF</li>
-        <li class="badge-ok">Verified against official NIST KATs</li>
+        <li class="badge-ok">Tested against Ascon reference vectors</li>
       </ul>
       <button id="theme-toggle" class="ghost" type="button" aria-label="Toggle dark and light theme">Toggle Theme</button>
     </div>
@@ -67,7 +67,7 @@ app.innerHTML = `
   <main id="main-content" class="layout">
     <section class="panel" id="exhibit-sponge">
       <h2><span class="ex-num" aria-hidden="true">1</span> The Sponge Construction</h2>
-      <p>State = 5 x 64-bit words (320 bits). Words <strong>x0–x1</strong> are the rate (public); <strong>x2–x4</strong> are the capacity (secret). Each square below is one real bit of the live state — watch the permutation scramble it toward ~50% density (diffusion). Bits changed by the latest step flash gold.</p>
+      <p>State = 5 x 64-bit words (320 bits). In Ascon-AEAD128, words <strong>x0–x1</strong> form the rate used for payload processing. Words <strong>x2–x4</strong> form the capacity. Finalization derives the tag from the keyed last two words. Each square below is one real bit of the live state — watch the permutation scramble it toward ~50% density (diffusion). Bits changed by the latest step flash gold.</p>
       <div id="state-bars" class="state-bars" aria-hidden="true"></div>
       <p id="state-density" class="density"></p>
       <pre id="state-hex" class="mono" aria-live="polite" aria-label="Ascon state words in hexadecimal"></pre>
@@ -536,7 +536,9 @@ byId<HTMLButtonElement>('btn-decrypt').addEventListener('click', () => {
 
     const pt = asconDecrypt(key, nonce, ad, ct, tag);
     if (pt) {
-      aeadStatus.textContent = `Decryption valid ✓: ${bytesToUtf8(pt)}`;
+      // The learner may have deliberately entered a leading U+FEFF.
+      const plaintext = new TextDecoder('utf-8', { ignoreBOM: true }).decode(pt);
+      aeadStatus.textContent = `Decryption valid ✓: ${plaintext}`;
       aeadStatus.className = 'status good';
     } else {
       aeadStatus.textContent = 'TAMPER DETECTED ✗';

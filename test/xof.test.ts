@@ -37,7 +37,7 @@ function parseXofVectors(): XofVector[] {
 describe('Ascon-XOF128', () => {
   // 1025 vectors squeezing 64 bytes each takes >5s on a cold run; the default
   // vitest timeout is what fails, not the vectors.
-  it('passes all official XOF KAT vectors (512-bit output)', { timeout: 60_000 }, () => {
+  it('passes all bundled Ascon reference XOF vectors (512-bit output)', { timeout: 60_000 }, () => {
     const vectors = parseXofVectors();
     expect(vectors.length).toBeGreaterThan(0);
 

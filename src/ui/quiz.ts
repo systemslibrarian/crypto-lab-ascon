@@ -25,12 +25,12 @@ const QUESTIONS: QuizQuestion[] = [
     tryIt: 'Prove it: Exhibit 3 → Encrypt, Tamper One Bit, Decrypt.',
   },
   {
-    question: 'Which words of the 320-bit state form the capacity — the part that must stay secret?',
+    question: 'Which words of the 320-bit state form the Ascon-AEAD128 capacity?',
     options: ['x0–x1', 'x2–x4', 'All five words', 'Only x4'],
     answer: 1,
     explain:
-      'x0–x1 are the rate, where data enters and ciphertext leaves; x2–x4 are the capacity, which never touches the outside world. Security lives in the capacity.',
-    tryIt: 'See it: Exhibit 1 labels every word, and ciphertext only ever reads the rate.',
+      'The rate x0–x1 directly absorbs associated data and processes the payload. The capacity x2–x4 has no direct payload absorption or squeezing. Finalization produces the tag from the keyed x3 and x4.',
+    tryIt: 'See it: in Exhibit 1, Encrypt PT produces ciphertext from the rate. Finalize derives the tag from the last two capacity words.',
   },
   {
     question: 'Roughly how many rounds does one flipped input bit need to influence about half the state?',
