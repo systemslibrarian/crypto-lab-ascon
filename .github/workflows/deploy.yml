@@ -17,76 +17,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  reviewed-artifact:
-    name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '71723235d5296b1a3cde9eba9439a9c5636ecca8'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Require the reviewed revision and files
-        run: |
-          set -eu -o pipefail
-          test "$(git rev-parse HEAD^)" = "71723235d5296b1a3cde9eba9439a9c5636ecca8"
-          changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml')
-          test "$changed" = "$(printf '%s\n' README.md e2e/student-accuracy.spec.ts index.html src/main.ts src/style.css src/ui/quiz.ts test/kat-full.test.ts test/xof.test.ts)"
-          sha256sum --check <<'SUMS'
-          d32079a5fe47b75707e737fdfb30bcd996344ccb123f1bbc4198b0b2456b5f9c  README.md
-          1a0d7602670dc2d228352076a635795f355fe68c28ceb58d5708d00520cab018  e2e/student-accuracy.spec.ts
-          0ee8a84746d628afa01ac01022b4552d7aed7177bc8b42a28a030c751ece3457  index.html
-          3c0ffc4e7f194dbbc05ab3e32fdfb2069dda7a5586baea0cd6e24a611fd95c59  src/main.ts
-          f2a12fefe55d39d68ab2b3f3c161f468fa955bed0a9067d1c1293bda71c33350  src/style.css
-          16d29cc5e6eaa3f598703932eff88abc7caec62894bc5eb8b2ff70826ef856f0  src/ui/quiz.ts
-          ce772ebe008dacca7966e685bd22619aef13bb221affcd596b738ea0cd5c0bb5  test/kat-full.test.ts
-          67c9ba157e1b46287d217dbf4ca692d83a022e772119dbdfdee031e5570e5b49  test/xof.test.ts
-          SUMS
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run the correction checks
-        run: |
-          npx --no-install vitest run test/kat-full.test.ts test/xof.test.ts test/hash.test.ts test/permutation.test.ts test/bytes.test.ts
-      - run: npm run build
-      - run: npx playwright install chromium
-      - name: Run the focused student controls and accessibility check
-        run: npx --no-install playwright test e2e/student-accuracy.spec.ts e2e/exhibits.spec.ts -g 'ordinary authenticated|AEAD walkthrough|walkthrough guardrails|XOF output length' --workers=1
-      - name: Match every production file to the tested build
-        working-directory: dist
-        run: |
-          set -eu -o pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "243f2385513d797eef93a8ea32f817440476229cb22e2edb4159cee76b8c434b"
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-  publish-reviewed-artifact:
-    name: Publish the verified site
-    needs: reviewed-artifact
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
-    steps:
-      - id: publish
-        uses: actions/deploy-pages@v5
-
   build:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '71723235d5296b1a3cde9eba9439a9c5636ecca8'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: No reviewed-release bypass in any workflow
+        # Fleet rule, 2026-11-30. A one-time "reviewed release" path swapped the
+        # ordinary gate for a narrower substitute, so a green Pages run proved
+        # nothing about the unit, accessibility or mutation suites. The pins
+        # self-expire; the code paths did not, and 41 labs regained one within
+        # hours of being cleaned. The bracket in each pattern stops this step
+        # matching its own source.
+        run: |
+          set -euo pipefail
+          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
+            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
+            exit 1
+          fi
+          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
+            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
+            exit 1
+          fi
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
