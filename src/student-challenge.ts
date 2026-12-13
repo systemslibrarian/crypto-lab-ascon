@@ -57,7 +57,7 @@ export function mountAsconChallenge(panel: HTMLElement): void {
   mountStudentWorkspace(panel, {
     exercises: [exercise],
     kind: 'Recover',
-    level: 'Intermediate',
+    level: 'Advanced',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
     goal: 'Write a Python nonce-reuse attack and measure exact recovery of Ascon’s first plaintext block.',
