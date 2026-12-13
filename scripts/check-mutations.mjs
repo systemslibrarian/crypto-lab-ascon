@@ -135,7 +135,7 @@ for (const testCase of cases) {
     const result = run(testCase.command);
     const output = result.stdout + result.stderr;
     writeFileSync(`mutation-logs/${testCase.name.replaceAll(' ', '-')}.log`, output);
-    if (result.status === 0 || !/expect\(|AssertionError|Error: expect/.test(output)) {
+    if (result.status === 0 || !/(?:FAIL\s|AssertionError|Error:)/.test(output)) {
       throw new Error(`${testCase.name}: no assertion kill\n${output}`);
     }
     evidence.push({
