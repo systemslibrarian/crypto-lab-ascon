@@ -29,10 +29,15 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: #eef6ff;
+  --bg-raised: #f5f9ff;
   --bg-soft: #d8ebff;
   --surface: #ffffff;
+  --surface-2: #edf5ff;
+  --surface-3: #d8ebff;
   --panel: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(239, 248, 255, 0.98));
   --text: #112034;
+  --text-dim: #3a527a;
+  --text-muted: #435a75;
   --muted: #3a527a;
   --border: rgba(56, 87, 123, 0.25);
   --border-strong: #678dba;
