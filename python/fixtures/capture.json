@@ -1,0 +1,16 @@
+{
+  "source": "NIST SP 800-232 Ascon-AEAD128 reference KAT, Count 529; target ciphertext derived by the stated first-block XOR relation",
+  "key": "000102030405060708090a0b0c0d0e0f",
+  "nonce": "101112131415161718191a1b1c1d1e1f",
+  "known_plaintext": "202122232425262728292a2b2c2d2e2f",
+  "known_ciphertext": "e8c3deee246cc5eae3e872313897a2bb",
+  "known_tag": "9eaa915c9dd3245d77048f24d46d27a7",
+  "target_plaintext": "404142434445464748494a4b4c4d4e4f",
+  "target_ciphertext": "88a3be8e440ca58a8388125158f7c2db",
+  "long_kat": {
+    "source": "NIST SP 800-232 Ascon-AEAD128 reference KAT, Count 562",
+    "plaintext": "202122232425262728292a2b2c2d2e2f30",
+    "ciphertext": "e8c3deee246cc5eae3e872313897a2bb60",
+    "tag": "301002539d456275dd0b0ceab3b23844"
+  }
+}

@@ -64,7 +64,7 @@ export function sectionHtml(num: number): string {
         <textarea id="nr-recipient-output" rows="2" readonly spellcheck="false" aria-describedby="nr-tamper-status"></textarea>
       </label>
       <p class="legend">These checks report the packets tested in this run. Honest tag acceptance and rejection of these one-bit changes do not prove general forgery resistance under nonce reuse. Keep nonces unique and release plaintext only after successful verification. The XOR recovery above is the attacker's separate calculation, not plaintext released by this recipient.</p>
-      <p class="legend">Further reading: <a href="https://doi.org/10.46586/tosc.v2025.i1.138-210">Lefevre and Mennink, <cite>SoK: Security of the Ascon Modes</cite></a>, distinguishes confidentiality, authenticity and different misuse models. Its ideal-permutation analyses are not a security proof of this browser build.</p>
+      <p class="legend">The visible Further reading section identifies the source and exact misuse-model boundary for this exhibit.</p>
     </section>
   `;
 }

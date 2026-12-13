@@ -18,6 +18,7 @@ import {
   utf8ToBytes,
 } from './bytes';
 import { asconHash256 } from './hash';
+import { readingSectionMarkup } from './reading';
 import {
   addConstant,
   diffusion,
@@ -63,6 +64,7 @@ app.innerHTML = `
       <p class="cl-hero-why-text">Ascon uses a 320-bit permutation for authenticated encryption, hashing and extendable output on constrained devices. Its bitsliced S-box uses fixed bitwise operations. Timing and physical leakage depend on the implementation and device.</p>
     </aside>
   </header>
+  <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
   <main id="main-content" class="layout">
     <section class="panel" id="exhibit-sponge">
@@ -190,7 +192,7 @@ x4 ^= (x4 &gt;&gt;&gt;  7) ^ (x4 &gt;&gt;&gt; 41)</pre>
         <tbody>
           <tr><td>Key size</td><td>128 bits</td><td>256 bits</td><td>256 bits</td></tr>
           <tr><td>State size</td><td>320 bits</td><td>~2200 bits (128-bit block + 1920-bit key schedule + GHASH)</td><td>512 bits</td></tr>
-          <tr><td>Code size</td><td><strong>Smallest</strong></td><td>Medium</td><td>Small</td></tr>
+          <tr><td>Code size</td><td colspan="3">Implementation- and platform-dependent; compare named builds on the target device.</td></tr>
           <tr><td>Hardware deps</td><td>None</td><td>AES-NI for speed</td><td>None</td></tr>
           <tr><td>Implementation considerations</td><td>Bitsliced S-box avoids secret-indexed tables</td><td>AES instructions or constant-time software can avoid secret-indexed tables</td><td>ChaCha uses additions, rotations and XOR</td></tr>
           <tr><td>Specification</td><td>NIST SP 800-232</td><td>FIPS 197 + 800-38D</td><td>RFC 8439</td></tr>
@@ -205,12 +207,12 @@ x4 ^= (x4 &gt;&gt;&gt;  7) ^ (x4 &gt;&gt;&gt; 41)</pre>
       <pre class="mono codeblock">SCENARIO: Smart water meter, 8-bit MCU, 2KB RAM, battery-powered.
 
 AES-256-GCM:
-  ROM: ~2KB code
+  Code size: measure the chosen implementation and build
   RAM: 128-bit block + 1920-bit key schedule
   Timing depends on the AES and GHASH implementations.
 
 Ascon-AEAD128:
-  ROM: ~500 bytes code
+  Code size: measure the chosen implementation and build
   RAM: 320-bit state
   S-box: fixed bitwise operations without secret-indexed lookups.
 
@@ -227,7 +229,13 @@ Measure energy per byte and evaluate timing, power and electromagnetic leakage o
     ${benchExhibit.sectionHtml(9)}
 
     ${quizExhibit.sectionHtml(10)}
+
+    <section class="panel challenge-panel" id="challenge" aria-label="Challenge" aria-busy="true">
+      <p role="status">Loading Challenge…</p>
+    </section>
   </main>
+
+  <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title"></section>
 
   <footer class="footer">
     <p class="footer-links">Related demos: <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" target="_blank" rel="noopener noreferrer">AES modes and AEAD for comparison with lightweight crypto</a> · <a href="https://systemslibrarian.github.io/crypto-lab-aegis-gate/" target="_blank" rel="noopener noreferrer">high-performance AES-based AEAD</a> · <a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/" target="_blank" rel="noopener noreferrer">ARX stream cipher used in lightweight contexts</a> · <a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/" target="_blank" rel="noopener noreferrer">modern hash functions including sponge-based SHA3</a> · <a href="https://systemslibrarian.github.io/crypto-lab-hash-zoo/" target="_blank" rel="noopener noreferrer">hash constructions including Merkle-Damgård and sponge</a></p>
@@ -235,6 +243,47 @@ Measure energy per byte and evaluate timing, power and electromagnetic leakage o
     <p>1 Corinthians 10:31</p>
   </footer>
 `;
+
+const challengeNode = document.getElementById('challenge');
+if (!challengeNode) throw new Error('Missing #challenge panel.');
+const challengePanel: HTMLElement = challengeNode;
+let challengeLoading: Promise<void> | undefined;
+function ensureChallengeMounted(): Promise<void> {
+  if (challengeLoading) return challengeLoading;
+  challengeLoading = import('./student-challenge')
+    .then(({ mountAsconChallenge }) => {
+      mountAsconChallenge(challengePanel);
+      challengePanel.removeAttribute('aria-busy');
+    })
+    .catch((cause: unknown) => {
+      challengePanel.removeAttribute('aria-busy');
+      challengePanel.innerHTML = '<p role="alert">The Challenge interface could not be loaded. Reload the page and try again.</p>';
+      throw cause;
+    });
+  return challengeLoading;
+}
+
+const challengeObserver = new IntersectionObserver((entries) => {
+  if (!entries.some((entry) => entry.isIntersecting)) return;
+  challengeObserver.disconnect();
+  void ensureChallengeMounted();
+}, { rootMargin: '300px' });
+challengeObserver.observe(challengePanel);
+
+const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
+function activateChallengeHash(): void {
+  const sharedProgram = location.hash.startsWith('#share=');
+  if (!sharedProgram && !challengeHashes.has(location.hash)) return;
+  void ensureChallengeMounted();
+  if (!sharedProgram && location.hash !== '#challenge') history.replaceState(null, '', '#challenge');
+  requestAnimationFrame(() => challengePanel.scrollIntoView({ block: 'start' }));
+}
+activateChallengeHash();
+window.addEventListener('hashchange', activateChallengeHash);
+
+const reading = document.getElementById('lecture-reading');
+if (!reading) throw new Error('Further reading host is missing.');
+reading.innerHTML = readingSectionMarkup();
 
 function byId<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id) as T | null;

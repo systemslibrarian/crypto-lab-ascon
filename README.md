@@ -1,7 +1,7 @@
 # crypto-lab-ascon
 
 ## What It Is
-Browser-based demo of Ascon, the NIST Lightweight Cryptography Standard (NIST SP 800-232, 2025). It implements three of its four standardized algorithms — Ascon-AEAD128 authenticated encryption, Ascon-Hash256, and Ascon-XOF128 (the fourth, Ascon-CXOF128, is not covered) — from the specification using real bitwise arithmetic with no external crypto libraries. All 64-bit operations use BigInt for precision. The sponge construction, S-box, and linear diffusion layer are implemented directly from the spec and tested against the [Ascon design team’s reference vectors](https://github.com/ascon/ascon-c). The interactive sponge exhibit renders the actual 320 bits of live state — every square is a real bit — so you can watch the permutation diffuse the state toward ~50% density rather than trusting a decorative bar.
+Browser-based demo of Ascon, the NIST Lightweight Cryptography Standard (NIST SP 800-232, 2025). It implements three of its four standardized algorithms — Ascon-AEAD128 authenticated encryption, Ascon-Hash256, and Ascon-XOF128 (the fourth, Ascon-CXOF128, is not covered) — from the specification using real bitwise arithmetic with no external crypto libraries. All 64-bit operations use BigInt for precision. The sponge construction, S-box, and linear diffusion layer are implemented directly from the spec and tested against the [Ascon design team’s reference vectors](https://github.com/ascon/ascon-c). The interactive sponge exhibit renders the actual 320 bits of live state — every square is a real bit — so you can watch the permutation diffuse the state toward ~50% density rather than trusting a decorative bar. The final Challenge runs student-written Python against fresh one-block nonce-reuse games and measures exact target recovery.
 
 ## Exhibits
 1. **The Sponge Construction** — the live 320-bit state, steppable per round *and per layer* (add-constant → S-box → linear diffusion) with the bits each step touched flashing gold; a four-step AEAD walkthrough driving the exact production functions, with ordering guardrails that teach instead of failing silently; and an **S-box microscope** — highlight any of the 64 bit-columns in the live grid and toggle the 5 inputs of the real bitsliced `sbox()` code (no lookup table exists to consult).
@@ -14,6 +14,7 @@ Browser-based demo of Ascon, the NIST Lightweight Cryptography Standard (NIST SP
 8. **Why Ascon for IoT?** — the constrained-device scenario that motivated the standard.
 9. **Benchmark — honestly** — race this BigInt build against your browser's native `crypto.subtle` AES-GCM and SHA-256, and lose by ~2–3 orders of magnitude, which is exactly the point being taught.
 10. **Check Yourself** — a five-question quiz where every answer is verifiable by doing something in the exhibits above.
+11. **Challenge** — write `recover(oracle) -> bytes` in Python, use one known plaintext/ciphertext pair to cancel the deliberately reused first-block mask, and measure exact 16-byte target recovery across fresh keys, nonces, and messages. Tags are withheld, so this is neither a forgery claim nor a reproduction of later-block state recovery.
 
 ## When to Use It
 - Understanding why NIST needed a lightweight standard beyond AES.
@@ -61,14 +62,24 @@ npm run dev
 ## Build & Verify
 ```bash
 npm install
-npm test          # unit tests, incl. the bundled Ascon reference AEAD, Hash and XOF vectors
+npm test          # 44 unit tests, incl. the bundled Ascon reference AEAD, Hash and XOF vectors
 npm run build
-npm run test:a11y # Playwright: functional smoke tests + axe-core WCAG A/AA scan (build first)
+npm run test:a11y # 30 browser tests: claims, lifecycle, reading + axe in both themes
 npm run dev       # local dev server
 ```
-Correctness is the headline: `test/kat-full.test.ts` runs every vector in the Ascon reference files `LWC_AEAD_KAT_128_128.txt` and `LWC_HASH_KAT_128_256.txt` files through encrypt, decrypt, and hash; `test/xof.test.ts` does the same for `LWC_XOF_KAT_128_512.txt` plus the prefix property; and `test/permutation.test.ts` checks `p12` against the ascon-c reference output. `test/roundtrip.fuzz.test.ts` adds randomized round-trip, single-bit-tamper, and full block-boundary (length 0–40) coverage. `test/nonce-reuse.test.ts` checks the leak prefix, honest recipient verification, independent tamper controls, empty-message acceptance and rejection without returning plaintext. Browser tests exercise those results, message edits and stale-output clearing against the production build. The Pages workflow requires the unit tests, build and browser/accessibility suite before deployment; passing them is bounded evidence, not a security or accessibility certification.
+Correctness is the headline: 44 unit tests run every vector in the Ascon reference files `LWC_AEAD_KAT_128_128.txt`, `LWC_HASH_KAT_128_256.txt`, and `LWC_XOF_KAT_128_512.txt` through the relevant implementation, with independent Challenge fixtures and reading-data checks. Five native-Python tests cover the kit and its longer-than-one-block KAT. Thirty browser tests exercise the published claims, Challenge result lifecycle and fail-closed paths, Further reading, and axe scans in both palettes against the production build. The Pages workflow requires the unit tests, build and browser/accessibility suite before deployment; passing them is bounded evidence, not a security or accessibility certification.
+
+The downloadable `python/` kit mirrors the browser game without dependencies. Run `python3 run_game.py solutions/recover_reuse.py --trials 20` inside that directory, or start from `starters/recover.py`. Its independent Ascon implementation is checked against published reference vectors, including a message longer than one rate block.
 
 The nonce-reuse lesson cites Charlotte Lefevre and Bart Mennink, [*SoK: Security of the Ascon Modes*](https://doi.org/10.46586/tosc.v2025.i1.138-210), for the distinction between confidentiality, authenticity and misuse models. It does not implement the paper's security games or transfer ideal-permutation bounds to this browser build.
+
+## Primary Sources
+
+- **Exhibit 1 — sponge and permutation; Challenge.** Meltem Sönmez Turan, Kerry A McKay, Donghoon Chang, Jinkeon Kang and John Kelsey, “Ascon-Based Lightweight Cryptography Standards for Constrained Devices,” NIST Special Publication 800-232, 2025. [doi:10.6028/NIST.SP.800-232](https://doi.org/10.6028/NIST.SP.800-232)
+- **Exhibits 1 and 4.** Charlotte Lefevre and Bart Mennink, “SoK: Security of the Ascon Modes,” *IACR Transactions on Symmetric Cryptology*, 2025, pp. 138–210. [doi:10.46586/tosc.v2025.i1.138-210](https://doi.org/10.46586/tosc.v2025.i1.138-210)
+- **Exhibit 4; Challenge scope.** Jules Baudrin, Anne Canteaut and Léo Perrin, “Practical Cube Attack against Nonce-Misused Ascon,” *IACR Transactions on Symmetric Cryptology*, 2022, pp. 120–144. [doi:10.46586/tosc.v2022.i4.120-144](https://doi.org/10.46586/tosc.v2022.i4.120-144)
+- **Exhibit 8 — constrained-device scope.** Léo Weissbart and Stjepan Picek, “Lightweight but Not Easy: Side-channel Analysis of the Ascon Authenticated Cipher on a 32-bit Microcontroller,” IACR Cryptology ePrint Archive, Report 2023/1598, 2023. [Official source (no DOI)](https://eprint.iacr.org/2023/1598)
+- **Exhibit 7 — what this does not show.** Nilanjan Datta, Hrithik Nandi, Soumit Pal, Yu Sasaki, Patrick Struck and Maximiliane Weishäupl, “Generic Committing Attacks: Zero-Padded Ascon is Less Secure than Expected,” IACR Cryptology ePrint Archive, Report 2026/1160, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/1160)
 
 ## Performance
 This implementation optimizes for legibility, not throughput: all 64-bit operations use `BigInt`, which V8 boxes on the heap. Measured ~1.7 MB/s for AEAD and ~0.5 MB/s for hashing in Node — fine for an interactive demo, but native C/Rust Ascon (using machine 64-bit words) runs orders of magnitude faster, and `crypto.subtle` AES-GCM on AES-NI hardware reaches multiple GB/s. The point of Ascon is small code and state on constrained devices, not raw speed on a desktop CPU.

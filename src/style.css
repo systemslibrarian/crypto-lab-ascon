@@ -4,6 +4,7 @@
   color-scheme: dark;
   --bg: #05070d;
   --bg-soft: #0d1320;
+  --surface: #0d1320;
   --panel: linear-gradient(160deg, rgba(16, 28, 42, 0.92), rgba(9, 14, 24, 0.95));
   --text: #dde8f9;
   --muted: #9db0cd;
@@ -21,6 +22,7 @@
   --ok: #00ff88;
   --bad: #ff406f;
   --link: #00d4ff;
+  --accent: #00d4ff;
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
@@ -28,6 +30,7 @@
   color-scheme: light;
   --bg: #eef6ff;
   --bg-soft: #d8ebff;
+  --surface: #ffffff;
   --panel: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(239, 248, 255, 0.98));
   --text: #112034;
   --muted: #3a527a;
@@ -40,6 +43,7 @@
   --bad: #c01233;
   --tag: #b26a00;
   --link: #0a58c0;
+  --accent: #0a58c0;
 }
 
 * {
@@ -69,6 +73,53 @@ body {
 
 a {
   color: var(--link);
+}
+
+.challenge-callout {
+  margin: -0.25rem auto 1.5rem;
+  max-width: 1100px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.challenge-callout a {
+  display: block;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  font-weight: 800;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.challenge-panel {
+  min-height: 18rem;
+}
+
+.lecture-reading {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 1.5rem auto;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.reading-list {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.4rem;
+}
+
+.reading-refs {
+  display: block;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.reading-why {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
 }
 
 .skip-link {

@@ -95,6 +95,18 @@ test('no WCAG A/AA violations in dark theme', async ({ page }) => {
   await assertGradientContrast(page, 'p.cl-hero-desc', ['#05070d', '#0d1320']);
 });
 
+for (const theme of ['dark', 'light'] as const) {
+  test(`Challenge and Further reading have no WCAG A/AA violations in ${theme} theme`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./#challenge');
+    await expect(page.locator('#student-code')).toBeVisible();
+    if (theme === 'light') await page.locator('html').evaluate((node) => node.setAttribute('data-theme', 'light'));
+    await expect(page.locator('#lecture-reading')).toBeVisible();
+    await openAllDetails(page);
+    await scan(page);
+  });
+}
+
 test('nonce recipient results stay accessible on a narrow screen', async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 390, height: 844 });
