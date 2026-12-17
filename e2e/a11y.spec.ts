@@ -19,6 +19,14 @@ async function openAllDetails(page: Page): Promise<void> {
 }
 
 async function scan(page: Page): Promise<void> {
+  // axe skips content under an opacity-0 ancestor. Panels enter with a CSS
+  // animation, so a scan that lands before it finishes passes vacuously: until
+  // 2026-12-17 the light Challenge scan read the panel mid-entrance and missed
+  // the shared workspace falling back to its own dark palette. Scan only a
+  // settled page.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState === 'finished' || a.playState === 'idle'),
+  );
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const summary = results.violations.map((v) => ({
     id: v.id,
@@ -103,6 +111,9 @@ for (const theme of ['dark', 'light'] as const) {
     if (theme === 'light') await page.locator('html').evaluate((node) => node.setAttribute('data-theme', 'light'));
     await expect(page.locator('#lecture-reading')).toBeVisible();
     await openAllDetails(page);
+    // The scan covers the Challenge only if the mounted panel is actually shown.
+    await expect(page.locator('#challenge.student-workspace, #challenge .student-workspace').first()).toBeVisible();
+    await expect(page.locator('#challenge')).toHaveCSS('opacity', '1');
     await scan(page);
   });
 }

@@ -49,6 +49,21 @@
   --tag: #b26a00;
   --link: #0a58c0;
   --accent: #0a58c0;
+  /* The shared Challenge workspace (crypto-lab-hidden-bit/experiments) falls
+     back to its own dark palette for any token the host leaves unset, which
+     put dark fills and orange links on this light surface. Map every remaining
+     --student-* source token; all text pairs here measure >= 4.5:1. */
+  --accent-hover: #08479c;
+  --accent-ink: #ffffff;
+  --neutral: #3a527a;
+  --neutral-bg: #e4ecf7;
+  --warning: #8a5200;
+  --warning-bg: #fff4dc;
+  --alarm: #c01233;
+  --alarm-bg: #fde8ec;
+  --alarm-ink: #7a0a20;
+  --ok-bg: #e3f6ec;
+  --ok-ink: #04502a;
 }
 
 * {
@@ -576,6 +591,9 @@ td {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* The panel entrance stagger is a delay, not a duration: with `both` fill
+       a panel sat at opacity 0 for up to 0.48s even with motion reduced. */
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
