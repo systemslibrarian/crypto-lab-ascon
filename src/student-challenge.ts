@@ -54,7 +54,7 @@ const reuseExercise: StudentExercise<Uint8Array> = {
 const freshExercise: StudentExercise<Uint8Array> = {
   id: 'ascon-fresh-nonce',
   label: 'Fresh nonce (the fix)',
-  description: 'The same game, but now each message gets its own random nonce, as the standard requires. Run the program that won the first exercise and compare the results.',
+  description: 'The same game, but now each message gets its own nonce, as the standard requires (here the lab picks each nonce at random). Run the program that won the first exercise and compare the results.',
   inputHint: INPUT_HINT,
   apiHint: 'async function recover(oracle) returns Uint8Array(16); await oracle.capture(null) exactly once.',
   metric: { kind: 'recovery', explanation: METRIC_EXPLANATION },

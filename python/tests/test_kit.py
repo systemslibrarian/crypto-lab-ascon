@@ -137,6 +137,8 @@ class GameRules(unittest.TestCase):
             (lambda game: game.capture([]), "Call capture(None)."),
             (lambda game: game.finish("text"), "must return bytes, not text, a number or a list."),
             (lambda game: game.finish([0] * 16), "must return bytes, not text, a number or a list."),
+            # run_game.py turns a bytearray answer into bytes first, as the page does; the game itself takes plain bytes only.
+            (lambda game: game.finish(bytearray(16)), "must return bytes, not text, a number or a list."),
             (lambda game: game.finish(bytes(15)), "Wrong length: recover(oracle) must be exactly 16 bytes (1 block), but you sent 15."),
             (lambda game: game.finish(bytes(17)), "Wrong length: recover(oracle) must be exactly 16 bytes (1 block), but you sent 17."),
         ]

@@ -2,13 +2,13 @@
   {
     "name": "target reuses the known plaintext",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..3c529db 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -45,7 +45,7 @@ export function createAsconChallenge(\n   const key = fresh(platform, 16);\n   const nonce = fresh(platform, 16);\n   const knownPlaintext = fresh(platform, TARGET_BYTES);\n-  const targetPlaintext = fresh(platform, TARGET_BYTES);\n+  const targetPlaintext = knownPlaintext.slice();\n   const targetNonce = mode === 'fresh' ? fresh(platform, 16) : nonce;\n   const empty = new Uint8Array(0);\n   const knownCiphertext = asconEncrypt({\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "a5fea93ae8be87b61ec93bcce8c9ba7cf61d20a0a18de616bfe131a5ef404b00",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "d9412de852ef447f2fd04d012a6feca37ecab725bd091161a9b1fa5322ce6209",
     "owningTests": [
       "reproduces the independent fixture and recovers the exact target"
     ],
     "failedTests": [
-      "     × reproduces the independent fixture and recovers the exact target 18ms",
+      "     × reproduces the independent fixture and recovers the exact target 187ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > reproduces the independent fixture and recovers the exact target"
     ],
     "assertionFailure": true,
@@ -18,13 +18,13 @@
   {
     "name": "known ciphertext omits Ascon encryption",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..2c6cb86 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -54,6 +54,7 @@ export function createAsconChallenge(\n     associatedData: empty,\n     plaintext: knownPlaintext,\n   }).ciphertext;\n+  knownCiphertext.fill(0);\n   const targetCiphertext = asconEncrypt({\n     key,\n     nonce: targetNonce,\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "f0e498ddf72400438abdfb88b23cefb215b882963587b3efa046fa78771800ad",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "20a1688700513d0d81082c429a0906b090f86be027491570bd700d55649f9b72",
     "owningTests": [
       "reproduces the independent fixture and recovers the exact target"
     ],
     "failedTests": [
-      "     × reproduces the independent fixture and recovers the exact target 53ms",
+      "     × reproduces the independent fixture and recovers the exact target 253ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > reproduces the independent fixture and recovers the exact target"
     ],
     "assertionFailure": true,
@@ -34,13 +34,13 @@
   {
     "name": "target ciphertext encrypts the known plaintext",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..3ec8a48 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -58,7 +58,7 @@ export function createAsconChallenge(\n     key,\n     nonce: targetNonce,\n     associatedData: empty,\n-    plaintext: targetPlaintext,\n+    plaintext: knownPlaintext,\n   }).ciphertext;\n   let captured = false;\n \n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "2eed76ce8b129c39f5ddcde26d6eaf72810677dcd5efc3390c5e2ff111400e3b",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "c9c5a14180459123ec23e41123c906dd99b34a9bded907fcdfb78c275ff76405",
     "owningTests": [
       "reproduces the independent fixture and recovers the exact target"
     ],
     "failedTests": [
-      "     × reproduces the independent fixture and recovers the exact target 153ms",
+      "     × reproduces the independent fixture and recovers the exact target 122ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > reproduces the independent fixture and recovers the exact target"
     ],
     "assertionFailure": true,
@@ -50,13 +50,13 @@
   {
     "name": "capture accepts a numeric argument",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..4b5f5a4 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -68,7 +68,7 @@ export function createAsconChallenge(\n       capture: {\n         counted: true,\n         run(argument) {\n-          if (argument !== null) throw new TypeError('Call capture(None).');\n+          if (argument !== null && typeof argument !== 'number') throw new TypeError('Call capture(None).');\n           captured = true;\n           return {\n             known_plaintext: knownPlaintext.slice(),\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "380cd01e6e9e4a37c716baa74ee1f52ea41dbc8722c56669841d3b5d0583f1dc",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "63fed9c87cc4e6995667af55a78be6a09fa878f2f587ce2b2014e355787e1784",
     "owningTests": [
       "rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "failedTests": [
-      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 269ms",
+      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 47ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "assertionFailure": true,
@@ -66,13 +66,13 @@
   {
     "name": "capture budget allows a second call",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..62e5767 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -7,7 +7,7 @@ import {\n import { asconEncrypt } from './aead';\n \n export const TARGET_BYTES = 16;\n-export const CAPTURE_BUDGET = 1;\n+export const CAPTURE_BUDGET = 2;\n \n /**\n  * 'reused': both messages use the same key and nonce (the mistake).\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "3948f677c1ead5e82609ddb78d9157d38d1410ce084c0e6fa4af2766be19d1fc",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "ddf81a8b4220116ed3346c670a97480b6b4788b39e2bd32038cfaf8859ea05df",
     "owningTests": [
       "rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "failedTests": [
-      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 131ms",
+      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 230ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "assertionFailure": true,
@@ -82,13 +82,13 @@
   {
     "name": "array results are accepted as Python bytes",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..a1f9268 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -79,7 +79,7 @@ export function createAsconChallenge(\n       },\n     },\n     parseResult(raw) {\n-      if (!(raw instanceof Uint8Array)) {\n+      if (!(raw instanceof Uint8Array) && !Array.isArray(raw)) {\n         throw new TypeError('recover(oracle) must return bytes, not text, a number or a list.');\n       }\n       return readBytes(raw, 'recover(oracle)', { exact: TARGET_BYTES });\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "107304a3e4472250b73072857e534dab87830c8f904f397e493d6784c3fee565",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "28d56e0f29ffd3d2547801010bded2e75ce805d8990cab259b7fc85efb6533c9",
     "owningTests": [
       "rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "failedTests": [
-      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 66ms",
+      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 201ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "assertionFailure": true,
@@ -98,13 +98,13 @@
   {
     "name": "checker requires fifteen bytes",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..1ea96b5 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -82,7 +82,7 @@ export function createAsconChallenge(\n       if (!(raw instanceof Uint8Array)) {\n         throw new TypeError('recover(oracle) must return bytes, not text, a number or a list.');\n       }\n-      return readBytes(raw, 'recover(oracle)', { exact: TARGET_BYTES });\n+      return readBytes(raw, 'recover(oracle)', { exact: TARGET_BYTES - 1 });\n     },\n     judge(candidate) {\n       if (!captured) {\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "ba59a6ff4ff89baf12f8328052c598731bc80e698096893402cf6d322558352e",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "6bea48d38b2cd95b6bb465dc59ca93862d72aa9e501a73a68e7ded88c2783bd1",
     "owningTests": [
       "reproduces the independent fixture and recovers the exact target"
     ],
     "failedTests": [
-      "     × reproduces the independent fixture and recovers the exact target 33ms",
+      "     × reproduces the independent fixture and recovers the exact target 171ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > reproduces the independent fixture and recovers the exact target"
     ],
     "assertionFailure": true,
@@ -114,13 +114,13 @@
   {
     "name": "complete captures are reported missing",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..974f2a8 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -85,7 +85,7 @@ export function createAsconChallenge(\n       return readBytes(raw, 'recover(oracle)', { exact: TARGET_BYTES });\n     },\n     judge(candidate) {\n-      if (!captured) {\n+      if (captured) {\n         return {\n           won: false,\n           title: 'Capture not requested',\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "02588fc911b3895bdb589d4f86179aec8b210f1bc9d60005d3ddf91d6b6e6ba3",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "f29a9805c247433f90723bae0b4d1b504977de6e2b032149d66a67b205702d38",
     "owningTests": [
       "reproduces the independent fixture and recovers the exact target"
     ],
     "failedTests": [
-      "     × reproduces the independent fixture and recovers the exact target 47ms",
+      "     × reproduces the independent fixture and recovers the exact target 123ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > reproduces the independent fixture and recovers the exact target"
     ],
     "assertionFailure": true,
@@ -130,13 +130,13 @@
   {
     "name": "last target byte is ignored",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..b8b9cbd 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -94,7 +94,7 @@ export function createAsconChallenge(\n         };\n       }\n       const won = candidate.length === targetPlaintext.length\n-        && candidate.every((byte, index) => byte === targetPlaintext[index]);\n+        && candidate.subarray(0, candidate.length - 1).every((byte, index) => byte === targetPlaintext[index]);\n       return {\n         won,\n         title: won ? 'Target block recovered' : 'Recovered bytes rejected',\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "37322284fe02c85a995e4d4afdf84032e46e5e337ae09bd180c6701862603038",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "b5017b1375697b1db223ca75889b7bcb7ff88e3a42e84d71b35062b02a9710c8",
     "owningTests": [
       "does not award a missing capture, random return or one-byte near miss"
     ],
     "failedTests": [
-      "     × does not award a missing capture, random return or one-byte near miss 121ms",
+      "     × does not award a missing capture, random return or one-byte near miss 202ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > does not award a missing capture, random return or one-byte near miss"
     ],
     "assertionFailure": true,
@@ -146,13 +146,13 @@
   {
     "name": "capture accepts an empty argument list",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..dd89cf9 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -68,7 +68,7 @@ export function createAsconChallenge(\n       capture: {\n         counted: true,\n         run(argument) {\n-          if (argument !== null) throw new TypeError('Call capture(None).');\n+          if (argument !== null && !Array.isArray(argument)) throw new TypeError('Call capture(None).');\n           captured = true;\n           return {\n             known_plaintext: knownPlaintext.slice(),\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "46ab46c194203a8e502391b53347320094822588fadf2f8edf893d845d0ea769",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "9416bb2b97663e9975d25e9b65122c3d9ff754dfff7e6fd45e5d8031051085d5",
     "owningTests": [
       "rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "failedTests": [
-      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 137ms",
+      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 40ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "assertionFailure": true,
@@ -162,13 +162,13 @@
   {
     "name": "checker accepts seventeen bytes",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..5ce1184 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -82,7 +82,7 @@ export function createAsconChallenge(\n       if (!(raw instanceof Uint8Array)) {\n         throw new TypeError('recover(oracle) must return bytes, not text, a number or a list.');\n       }\n-      return readBytes(raw, 'recover(oracle)', { exact: TARGET_BYTES });\n+      return readBytes(raw, 'recover(oracle)', raw.length === TARGET_BYTES + 1 ? {} : { exact: TARGET_BYTES }).subarray(0, TARGET_BYTES);\n     },\n     judge(candidate) {\n       if (!captured) {\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "043b48c985be531c5685089005d13a7e347950b73f1fe727a44b1308e32e0368",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "9077f68ddd03b17373fb40a81dd3b1088664e0cf40f53d32140f9e62687a5e67",
     "owningTests": [
       "rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "failedTests": [
-      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 112ms",
+      "     × rejects invalid calls, wrong return schemas and a second capture by actual cause 62ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > rejects invalid calls, wrong return schemas and a second capture by actual cause"
     ],
     "assertionFailure": true,
@@ -178,13 +178,13 @@
   {
     "name": "fresh-nonce game reuses the first nonce",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..c103f72 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -46,7 +46,7 @@ export function createAsconChallenge(\n   const nonce = fresh(platform, 16);\n   const knownPlaintext = fresh(platform, TARGET_BYTES);\n   const targetPlaintext = fresh(platform, TARGET_BYTES);\n-  const targetNonce = mode === 'fresh' ? fresh(platform, 16) : nonce;\n+  const targetNonce = nonce;\n   const empty = new Uint8Array(0);\n   const knownCiphertext = asconEncrypt({\n     key,\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "c89089d040321322356c34aac28b6d9fc4be8b9c548c51ff1eae162522053f60",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "7435837356708380803e95b744c1534c55883752464b8b8aede7291b40ee971a",
     "owningTests": [
       "loses with the solution minus its idea and against fresh nonces"
     ],
     "failedTests": [
-      "     × loses with the solution minus its idea and against fresh nonces 65ms",
+      "     × loses with the solution minus its idea and against fresh nonces 67ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > loses with the solution minus its idea and against fresh nonces"
     ],
     "assertionFailure": true,
@@ -194,13 +194,13 @@
   {
     "name": "fresh-nonce loss no longer names the nonce",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..3d362e5 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -101,7 +101,7 @@ export function createAsconChallenge(\n         detail: won\n           ? 'The 16 returned bytes exactly match the hidden target plaintext.'\n           : mode === 'fresh'\n-            ? 'The returned bytes do not match the hidden 16-byte target plaintext. Each message had its own nonce, so the known pair tells you nothing about the target.'\n+            ? 'The returned bytes do not match the hidden 16-byte target plaintext.'\n             : 'The returned bytes do not match the hidden 16-byte target plaintext.',\n         record: { captured: true },\n       };\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "33622d9907bf6e93beb617dacaedb846bf6f194cfc3c0f3d8bea0ffad0c34d5a",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "9de5c979bfcd9fa04259cd1bd1641bac73ebf01544bd170c1efb9032f85390e3",
     "owningTests": [
       "loses with the solution minus its idea and against fresh nonces"
     ],
     "failedTests": [
-      "     × loses with the solution minus its idea and against fresh nonces 211ms",
+      "     × loses with the solution minus its idea and against fresh nonces 183ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > loses with the solution minus its idea and against fresh nonces"
     ],
     "assertionFailure": true,
@@ -210,13 +210,13 @@
   {
     "name": "page secrets come from Math.random",
     "sourceDiff": "diff --git a/src/ascon-challenge.ts b/src/ascon-challenge.ts\nindex acaafc2..387ba6a 100644\n--- a/src/ascon-challenge.ts\n+++ b/src/ascon-challenge.ts\n@@ -20,7 +20,7 @@ export interface AsconChallengePlatform {\n }\n \n const webPlatform: AsconChallengePlatform = {\n-  randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),\n+  randomBytes: (length) => Uint8Array.from({ length }, () => Math.floor(Math.random() * 256)),\n };\n \n function fresh(platform: AsconChallengePlatform, length: number): Uint8Array {\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "d7e2e3d6699e0c16abd0e04b22424da4cf149494446dd0977e7a6e9297fc1adc",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "878efda4dfb17b139b1a5c5ef784a6bdc8477cf124789a956d9bd2f3f1a7f406",
     "owningTests": [
       "draws page secrets with crypto.getRandomValues, fresh in every game"
     ],
     "failedTests": [
-      "     × draws page secrets with crypto.getRandomValues, fresh in every game 135ms",
+      "     × draws page secrets with crypto.getRandomValues, fresh in every game 64ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > draws page secrets with crypto.getRandomValues, fresh in every game"
     ],
     "assertionFailure": true,
@@ -225,14 +225,14 @@
   },
   {
     "name": "fresh-nonce exercise plays the same-nonce game",
-    "sourceDiff": "diff --git a/src/student-challenge.ts b/src/student-challenge.ts\nindex 70215c6..2a324dd 100644\n--- a/src/student-challenge.ts\n+++ b/src/student-challenge.ts\n@@ -73,7 +73,7 @@ const freshExercise: StudentExercise<Uint8Array> = {\n     prediction: 'No wins. Any 16-byte answer is right with a chance of only 1 in 2^128 per game.',\n     explanation: 'With its own nonce, the target is XORed with a different mask, so known plaintext XOR known ciphertext no longer removes it. Without the key you cannot predict the target mask, so any answer is right with a chance of 1 in 2^128. A new nonce for every message under one key is exactly what Ascon-AEAD128 requires.',\n   },\n-  createGame: () => createAsconChallenge(undefined, 'fresh'),\n+  createGame: () => createAsconChallenge(),\n };\n \n export const ASCON_EXERCISES = [reuseExercise, freshExercise] as const;\n",
-    "baseline": "2b6f51290628cbef1dff98564c4b574af343eb2863ace15df598a40138a22e1a",
-    "mutant": "b84ea47beb4b18799bd4a069df5395db0f6bf222e1707a0eba39a35233e8e5f8",
+    "sourceDiff": "diff --git a/src/student-challenge.ts b/src/student-challenge.ts\nindex 0183783..e5f69b4 100644\n--- a/src/student-challenge.ts\n+++ b/src/student-challenge.ts\n@@ -73,7 +73,7 @@ const freshExercise: StudentExercise<Uint8Array> = {\n     prediction: 'No wins. Any 16-byte answer is right with a chance of only 1 in 2^128 per game.',\n     explanation: 'With its own nonce, the target is XORed with a different mask, so known plaintext XOR known ciphertext no longer removes it. Without the key you cannot predict the target mask, so any answer is right with a chance of 1 in 2^128. A new nonce for every message under one key is exactly what Ascon-AEAD128 requires.',\n   },\n-  createGame: () => createAsconChallenge(undefined, 'fresh'),\n+  createGame: () => createAsconChallenge(),\n };\n \n export const ASCON_EXERCISES = [reuseExercise, freshExercise] as const;\n",
+    "baseline": "fba7cd4a640bc0858123faefcd478d1bd0c9e4482c917de8b011a4a0427f2828",
+    "mutant": "f2bb881c4c2f3e65396a562284d79cad9afb07c483bfe8dc18951c075bfefe74",
     "owningTests": [
       "wins fresh page games with the solution idea and loses the fresh-nonce exercise"
     ],
     "failedTests": [
-      "     × wins fresh page games with the solution idea and loses the fresh-nonce exercise 158ms",
+      "     × wins fresh page games with the solution idea and loses the fresh-nonce exercise 299ms",
       " FAIL  src/ascon-challenge.test.ts > Ascon nonce-reuse Challenge > wins fresh page games with the solution idea and loses the fresh-nonce exercise"
     ],
     "assertionFailure": true,
