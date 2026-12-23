@@ -1,0 +1,54 @@
+{
+  "checkedUtc": "2026-12-13",
+  "scope": "One record for each DOI in src/reading.json. The facts are those the lab already recorded when it verified the DOI metadata with Crossref on 13 December 2026; nothing was looked up again when the list moved to src/reading.json. The two IACR ePrint reports have no DOI record.",
+  "records": [
+    {
+      "doi": "10.6028/NIST.SP.800-232",
+      "title": "Ascon-Based Lightweight Cryptography Standards for Constrained Devices",
+      "authors": [
+        "Meltem Sönmez Turan",
+        "Kerry A McKay",
+        "Donghoon Chang",
+        "Jinkeon Kang",
+        "John Kelsey"
+      ],
+      "year": 2025,
+      "venue": "NIST Special Publication 800-232",
+      "catalogId": "CL18888",
+      "citation": "Meltem Sönmez Turan, Kerry A McKay, Donghoon Chang, Jinkeon Kang and John Kelsey, “Ascon-Based Lightweight Cryptography Standards for Constrained Devices,” NIST Special Publication 800-232, 2025.",
+      "metadataSource": "Crossref",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.46586/tosc.v2025.i1.138-210",
+      "title": "SoK: Security of the Ascon Modes",
+      "authors": [
+        "Charlotte Lefevre",
+        "Bart Mennink"
+      ],
+      "year": 2025,
+      "venue": "IACR Transactions on Symmetric Cryptology",
+      "pages": "138-210",
+      "catalogId": "CL010",
+      "citation": "Charlotte Lefevre and Bart Mennink, “SoK: Security of the Ascon Modes,” IACR Transactions on Symmetric Cryptology, 2025, pp. 138–210.",
+      "metadataSource": "Crossref",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.46586/tosc.v2022.i4.120-144",
+      "title": "Practical Cube Attack against Nonce-Misused Ascon",
+      "authors": [
+        "Jules Baudrin",
+        "Anne Canteaut",
+        "Léo Perrin"
+      ],
+      "year": 2022,
+      "venue": "IACR Transactions on Symmetric Cryptology",
+      "pages": "120-144",
+      "catalogId": "CL1372",
+      "citation": "Jules Baudrin, Anne Canteaut and Léo Perrin, “Practical Cube Attack against Nonce-Misused Ascon,” IACR Transactions on Symmetric Cryptology, 2022, pp. 120–144.",
+      "metadataSource": "Crossref",
+      "checkedUtc": "2026-12-13"
+    }
+  ]
+}

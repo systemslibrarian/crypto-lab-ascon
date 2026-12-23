@@ -109,7 +109,7 @@ for (const theme of ['dark', 'light'] as const) {
     await page.goto('./#challenge');
     await expect(page.locator('#student-code')).toBeVisible();
     if (theme === 'light') await page.locator('html').evaluate((node) => node.setAttribute('data-theme', 'light'));
-    await expect(page.locator('#lecture-reading')).toBeVisible();
+    await expect(page.locator('#further-reading')).toBeVisible();
     await openAllDetails(page);
     // The scan covers the Challenge only if the mounted panel is actually shown.
     await expect(page.locator('#challenge.student-workspace, #challenge .student-workspace').first()).toBeVisible();

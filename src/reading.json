@@ -1,0 +1,48 @@
+[
+  {
+    "label": "The Ascon standard",
+    "citation": "Meltem Sönmez Turan, Kerry A McKay, Donghoon Chang, Jinkeon Kang and John Kelsey, “Ascon-Based Lightweight Cryptography Standards for Constrained Devices,” NIST Special Publication 800-232, 2025.",
+    "doi": "10.6028/NIST.SP.800-232",
+    "catalogId": "CL18888",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 1 — sponge and permutation: Sections 3–5 specify the 320-bit permutation, mode parameters and algorithms driven by the live state walkthrough. Challenge: Algorithm 3 XORs each plaintext block into the rate and only then applies p8. With the same key, nonce and associated data, the first block of both messages gets the same mask, so this one-block recovery is exact."
+  },
+  {
+    "label": "Security of the Ascon modes",
+    "citation": "Charlotte Lefevre and Bart Mennink, “SoK: Security of the Ascon Modes,” IACR Transactions on Symmetric Cryptology, 2025, pp. 138–210.",
+    "doi": "10.46586/tosc.v2025.i1.138-210",
+    "catalogId": "CL010",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 1 — sponge and permutation: The mode survey separates ideal-permutation analyses from claims about the concrete permutation, the boundary stated beside the diffusion display. Exhibit 4 — nonce reuse: The misuse-model discussion distinguishes confidentiality leakage, authenticity and the limits of a single classroom trace."
+  },
+  {
+    "label": "Nonce-misuse attack on Ascon",
+    "citation": "Jules Baudrin, Anne Canteaut and Léo Perrin, “Practical Cube Attack against Nonce-Misused Ascon,” IACR Transactions on Symmetric Cryptology, 2022, pp. 120–144.",
+    "doi": "10.46586/tosc.v2022.i4.120-144",
+    "catalogId": "CL1372",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 4 — nonce reuse: The paper studies a chosen two-block nonce-misuse attack on the older Ascon-128 setting; compare that scope with this exhibit’s smaller reused-mask prefix. Challenge: The paper attacks Ascon-128, the version before the standard, with reused nonces: it recovers the hidden capacity part of the state with about 2^40 chosen messages and leaves key recovery and forgery open. This Challenge shows only the simpler first-block leak and never shows a tag."
+  },
+  {
+    "label": "Side-channel analysis of Ascon",
+    "citation": "Léo Weissbart and Stjepan Picek, “Lightweight but Not Easy: Side-channel Analysis of the Ascon Authenticated Cipher on a 32-bit Microcontroller,” IACR Cryptology ePrint Archive, Report 2023/1598, 2023.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2023/1598",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "An IACR Cryptology ePrint Archive report, cited by its official archive page; the lab’s reviewed record gives no DOI for it.",
+    "catalogId": "CL3053",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 8 — constrained-device scope: The ARMv7-M and STM32F4 experiments show why a bitsliced design still needs implementation- and device-specific leakage evaluation."
+  },
+  {
+    "label": "Generic committing attacks",
+    "citation": "Nilanjan Datta, Hrithik Nandi, Soumit Pal, Yu Sasaki, Patrick Struck and Maximiliane Weishäupl, “Generic Committing Attacks: Zero-Padded Ascon is Less Secure than Expected,” IACR Cryptology ePrint Archive, Report 2026/1160, 2026.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2026/1160",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "An IACR Cryptology ePrint Archive report, cited by its official archive page; the lab’s reviewed record gives no DOI for it.",
+    "catalogId": "CL088",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 7 — what this does not show: Section 4 gives zero-padded committing-attack examples and the qualifications needed before transferring them to standardized Ascon."
+  }
+]

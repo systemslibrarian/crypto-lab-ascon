@@ -10,7 +10,7 @@ const links = [
 
 test('Further reading is visible outside main in pinned order on initial load and with Challenge selected', async ({ page }) => {
   await page.goto('.');
-  const section = page.locator('#lecture-reading');
+  const section = page.locator('#further-reading');
   await expect(section).toBeVisible();
   await expect(section.getByRole('heading', { name: 'Further reading' })).toBeVisible();
   expect(await section.evaluate((node) => node.closest('main'))).toBeNull();

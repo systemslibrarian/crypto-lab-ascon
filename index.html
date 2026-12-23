@@ -157,7 +157,42 @@
     else dedupeBanner();
   })();
 </script>
-    <div id="app"></div>
+    <!-- One content column: the lab, which src/main.ts draws into #app, then Further reading, Related demos and the verse. -->
+    <div class="page-column">
+      <div id="app"></div>
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>The Ascon standard.</strong> Meltem Sönmez Turan, Kerry A McKay, Donghoon Chang, Jinkeon Kang and John Kelsey, “Ascon-Based Lightweight Cryptography Standards for Constrained Devices,” NIST Special Publication 800-232, 2025. <a href="https://doi.org/10.6028/NIST.SP.800-232" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-232</a>. Exhibit 1 — sponge and permutation: Sections 3–5 specify the 320-bit permutation, mode parameters and algorithms driven by the live state walkthrough. Challenge: Algorithm 3 XORs each plaintext block into the rate and only then applies p8. With the same key, nonce and associated data, the first block of both messages gets the same mask, so this one-block recovery is exact.</li>
+      <li><strong>Security of the Ascon modes.</strong> Charlotte Lefevre and Bart Mennink, “SoK: Security of the Ascon Modes,” IACR Transactions on Symmetric Cryptology, 2025, pp. 138–210. <a href="https://doi.org/10.46586/tosc.v2025.i1.138-210" target="_blank" rel="noopener noreferrer">doi:10.46586/tosc.v2025.i1.138-210</a>. Exhibit 1 — sponge and permutation: The mode survey separates ideal-permutation analyses from claims about the concrete permutation, the boundary stated beside the diffusion display. Exhibit 4 — nonce reuse: The misuse-model discussion distinguishes confidentiality leakage, authenticity and the limits of a single classroom trace.</li>
+      <li><strong>Nonce-misuse attack on Ascon.</strong> Jules Baudrin, Anne Canteaut and Léo Perrin, “Practical Cube Attack against Nonce-Misused Ascon,” IACR Transactions on Symmetric Cryptology, 2022, pp. 120–144. <a href="https://doi.org/10.46586/tosc.v2022.i4.120-144" target="_blank" rel="noopener noreferrer">doi:10.46586/tosc.v2022.i4.120-144</a>. Exhibit 4 — nonce reuse: The paper studies a chosen two-block nonce-misuse attack on the older Ascon-128 setting; compare that scope with this exhibit’s smaller reused-mask prefix. Challenge: The paper attacks Ascon-128, the version before the standard, with reused nonces: it recovers the hidden capacity part of the state with about 2^40 chosen messages and leaves key recovery and forgery open. This Challenge shows only the simpler first-block leak and never shows a tag.</li>
+      <li><strong>Side-channel analysis of Ascon.</strong> Léo Weissbart and Stjepan Picek, “Lightweight but Not Easy: Side-channel Analysis of the Ascon Authenticated Cipher on a 32-bit Microcontroller,” IACR Cryptology ePrint Archive, Report 2023/1598, 2023. <a href="https://eprint.iacr.org/2023/1598" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Exhibit 8 — constrained-device scope: The ARMv7-M and STM32F4 experiments show why a bitsliced design still needs implementation- and device-specific leakage evaluation.</li>
+      <li><strong>Generic committing attacks.</strong> Nilanjan Datta, Hrithik Nandi, Soumit Pal, Yu Sasaki, Patrick Struck and Maximiliane Weishäupl, “Generic Committing Attacks: Zero-Padded Ascon is Less Secure than Expected,” IACR Cryptology ePrint Archive, Report 2026/1160, 2026. <a href="https://eprint.iacr.org/2026/1160" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Exhibit 7 — what this does not show: Section 4 gives zero-padded committing-attack examples and the qualifications needed before transferring them to standardized Ascon.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aegis-gate/">AEGIS Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/">ChaCha20 Stream</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/">Babel Hash</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-hash-zoo/">Hash Zoo</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

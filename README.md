@@ -65,13 +65,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES modes and AEAD for comparison with lightweight crypto.
-- [crypto-lab-aegis-gate](https://systemslibrarian.github.io/crypto-lab-aegis-gate/) — high-performance AES-based AEAD.
-- [crypto-lab-chacha20-stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/) — ARX stream cipher used in lightweight contexts.
-- [crypto-lab-babel-hash](https://systemslibrarian.github.io/crypto-lab-babel-hash/) — modern hash functions including sponge-based SHA3.
-- [crypto-lab-hash-zoo](https://systemslibrarian.github.io/crypto-lab-hash-zoo/) — hash constructions including Merkle-Damgård and sponge.
-
 ## Build & Verify
 ```bash
 npm install
@@ -86,23 +79,41 @@ The downloadable `python/` kit mirrors both browser games without dependencies. 
 
 The nonce-reuse lesson cites Charlotte Lefevre and Bart Mennink, [*SoK: Security of the Ascon Modes*](https://doi.org/10.46586/tosc.v2025.i1.138-210), for the distinction between confidentiality, authenticity and misuse models. It does not implement the paper's security games or transfer ideal-permutation bounds to this browser build.
 
-## Primary Sources
-
-- **Exhibit 1 — sponge and permutation; Challenge.** Meltem Sönmez Turan, Kerry A McKay, Donghoon Chang, Jinkeon Kang and John Kelsey, “Ascon-Based Lightweight Cryptography Standards for Constrained Devices,” NIST Special Publication 800-232, 2025. [doi:10.6028/NIST.SP.800-232](https://doi.org/10.6028/NIST.SP.800-232)
-- **Exhibits 1 and 4.** Charlotte Lefevre and Bart Mennink, “SoK: Security of the Ascon Modes,” *IACR Transactions on Symmetric Cryptology*, 2025, pp. 138–210. [doi:10.46586/tosc.v2025.i1.138-210](https://doi.org/10.46586/tosc.v2025.i1.138-210)
-- **Exhibit 4; Challenge scope.** Jules Baudrin, Anne Canteaut and Léo Perrin, “Practical Cube Attack against Nonce-Misused Ascon,” *IACR Transactions on Symmetric Cryptology*, 2022, pp. 120–144. [doi:10.46586/tosc.v2022.i4.120-144](https://doi.org/10.46586/tosc.v2022.i4.120-144)
-- **Exhibit 8 — constrained-device scope.** Léo Weissbart and Stjepan Picek, “Lightweight but Not Easy: Side-channel Analysis of the Ascon Authenticated Cipher on a 32-bit Microcontroller,” IACR Cryptology ePrint Archive, Report 2023/1598, 2023. [Official source (no DOI)](https://eprint.iacr.org/2023/1598)
-- **Exhibit 7 — what this does not show.** Nilanjan Datta, Hrithik Nandi, Soumit Pal, Yu Sasaki, Patrick Struck and Maximiliane Weishäupl, “Generic Committing Attacks: Zero-Padded Ascon is Less Secure than Expected,” IACR Cryptology ePrint Archive, Report 2026/1160, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/1160)
-
 ## Performance
 This implementation optimizes for legibility, not throughput: all 64-bit operations use `BigInt`, which V8 boxes on the heap. Measured ~1.7 MB/s for AEAD and ~0.5 MB/s for hashing in Node — fine for an interactive demo, but native C/Rust Ascon (using machine 64-bit words) runs orders of magnitude faster, and `crypto.subtle` AES-GCM on AES-NI hardware reaches multiple GB/s. The point of Ascon is small code and state on constrained devices, not raw speed on a desktop CPU.
+
+## Research scope review — November 2026
+
+Alexander Maximov and Martin Hell, *Software Evaluation of Grain-128AEAD for Embedded Platforms* (2020), https://eprint.iacr.org/2020/659, with Cihangir Tezcan, Gregor Leander and Hosein Hadipour, *Cryptanalysis: Theory Versus Practice — Correcting Cryptanalysis Results on Ascon, ChaCha, and Serpent Using GPUs* (ToSC 2025), https://doi.org/10.46586/tosc.v2025.i3.729-754: a single-pair avalanche demonstrates diffusion, not a security proof or safe round count. The benchmark compares this BigInt build with native WebCrypto; a microcontroller ranking reversal requires target measurements. Grain embedded measurements (https://eprint.iacr.org/2020/659) are not Ascon performance results. No reduced-round attack was reproduced.
+
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **The Ascon standard.** Meltem Sönmez Turan, Kerry A McKay, Donghoon Chang, Jinkeon Kang and John Kelsey, “Ascon-Based Lightweight Cryptography Standards for Constrained Devices,” NIST Special Publication 800-232, 2025. [doi:10.6028/NIST.SP.800-232](https://doi.org/10.6028/NIST.SP.800-232). Exhibit 1 — sponge and permutation: Sections 3–5 specify the 320-bit permutation, mode parameters and algorithms driven by the live state walkthrough. Challenge: Algorithm 3 XORs each plaintext block into the rate and only then applies p8. With the same key, nonce and associated data, the first block of both messages gets the same mask, so this one-block recovery is exact.
+- **Security of the Ascon modes.** Charlotte Lefevre and Bart Mennink, “SoK: Security of the Ascon Modes,” IACR Transactions on Symmetric Cryptology, 2025, pp. 138–210. [doi:10.46586/tosc.v2025.i1.138-210](https://doi.org/10.46586/tosc.v2025.i1.138-210). Exhibit 1 — sponge and permutation: The mode survey separates ideal-permutation analyses from claims about the concrete permutation, the boundary stated beside the diffusion display. Exhibit 4 — nonce reuse: The misuse-model discussion distinguishes confidentiality leakage, authenticity and the limits of a single classroom trace.
+- **Nonce-misuse attack on Ascon.** Jules Baudrin, Anne Canteaut and Léo Perrin, “Practical Cube Attack against Nonce-Misused Ascon,” IACR Transactions on Symmetric Cryptology, 2022, pp. 120–144. [doi:10.46586/tosc.v2022.i4.120-144](https://doi.org/10.46586/tosc.v2022.i4.120-144). Exhibit 4 — nonce reuse: The paper studies a chosen two-block nonce-misuse attack on the older Ascon-128 setting; compare that scope with this exhibit’s smaller reused-mask prefix. Challenge: The paper attacks Ascon-128, the version before the standard, with reused nonces: it recovers the hidden capacity part of the state with about 2^40 chosen messages and leaves key recovery and forgery open. This Challenge shows only the simpler first-block leak and never shows a tag.
+- **Side-channel analysis of Ascon.** Léo Weissbart and Stjepan Picek, “Lightweight but Not Easy: Side-channel Analysis of the Ascon Authenticated Cipher on a 32-bit Microcontroller,” IACR Cryptology ePrint Archive, Report 2023/1598, 2023. [Official source (no DOI)](https://eprint.iacr.org/2023/1598). Exhibit 8 — constrained-device scope: The ARMv7-M and STM32F4 experiments show why a bitsliced design still needs implementation- and device-specific leakage evaluation.
+- **Generic committing attacks.** Nilanjan Datta, Hrithik Nandi, Soumit Pal, Yu Sasaki, Patrick Struck and Maximiliane Weishäupl, “Generic Committing Attacks: Zero-Padded Ascon is Less Secure than Expected,” IACR Cryptology ePrint Archive, Report 2026/1160, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/1160). Exhibit 7 — what this does not show: Section 4 gives zero-padded committing-attack examples and the qualifications needed before transferring them to standardized Ascon.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+- [AEGIS Gate](https://systemslibrarian.github.io/crypto-lab-aegis-gate/)
+- [ChaCha20 Stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/)
+- [Babel Hash](https://systemslibrarian.github.io/crypto-lab-babel-hash/)
+- [Hash Zoo](https://systemslibrarian.github.io/crypto-lab-hash-zoo/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
-## Research scope review — November 2026
-
-Alexander Maximov and Martin Hell, *Software Evaluation of Grain-128AEAD for Embedded Platforms* (2020), https://eprint.iacr.org/2020/659, with Cihangir Tezcan, Gregor Leander and Hosein Hadipour, *Cryptanalysis: Theory Versus Practice — Correcting Cryptanalysis Results on Ascon, ChaCha, and Serpent Using GPUs* (ToSC 2025), https://doi.org/10.46586/tosc.v2025.i3.729-754: a single-pair avalanche demonstrates diffusion, not a security proof or safe round count. The benchmark compares this BigInt build with native WebCrypto; a microcontroller ranking reversal requires target measurements. Grain embedded measurements (https://eprint.iacr.org/2020/659) are not Ascon performance results. No reduced-round attack was reproduced.

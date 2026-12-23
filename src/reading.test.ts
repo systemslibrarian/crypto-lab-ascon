@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { READING_DATA, readingSectionMarkup } from './reading';
+import { EXHIBIT_NOTES, READING_LIST } from './reading';
 
 const expected = [
   ['CL18888', '10.6028/NIST.SP.800-232'],
@@ -11,12 +11,26 @@ const expected = [
   ['CL088', 'https://eprint.iacr.org/2026/1160'],
 ] as const;
 
+/** The exhibits the notes name, and the section each one is on the page. */
+const exhibitIds: Readonly<Record<string, string>> = {
+  'Exhibit 1 — sponge and permutation': 'exhibit-sponge',
+  'Exhibit 4 — nonce reuse': 'exhibit-nonce',
+  'Exhibit 7 — what this does not show': 'exhibit-compare',
+  'Exhibit 8 — constrained-device scope': 'exhibit-iot',
+  Challenge: 'challenge',
+};
+
+const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const generated = page.slice(
+  page.indexOf('<!-- BEGIN GENERATED FURTHER READING -->'),
+  page.indexOf('<!-- END GENERATED FURTHER READING -->'),
+);
+
 describe('Further reading data', () => {
   it('pins the five reviewed sources and their verified identifiers in order', () => {
-    const papers = Object.values(READING_DATA.papers);
-    expect(papers).toHaveLength(expected.length);
-    expect(papers.map((paper) => [paper.library, 'doi' in paper ? paper.doi : paper.url])).toEqual(expected);
-    expect(papers.every((paper) => paper.checkedUtc === '2026-12-13')).toBe(true);
+    expect(READING_LIST).toHaveLength(expected.length);
+    expect(READING_LIST.map((record) => [record.catalogId, record.doi ?? record.officialSource])).toEqual(expected);
+    expect(READING_LIST.every((record) => record.checkedUtc === '2026-12-13')).toBe(true);
   });
 
   it('names only existing exhibits and keeps DOI fractions out of card-note prose', () => {
@@ -24,18 +38,34 @@ describe('Further reading data', () => {
       readFileSync(new URL('./main.ts', import.meta.url), 'utf8'),
       readFileSync(new URL('./ui/noncereuse.ts', import.meta.url), 'utf8'),
     ].join('\n');
-    for (const [id, entries] of Object.entries(READING_DATA.exhibits)) {
+    const named = new Set<string>();
+    for (const record of READING_LIST) {
+      expect(record.note).not.toMatch(/\d+\.\d+/);
+      const labels = record.note.match(/Exhibit \d+ — [^:]+(?=: )|Challenge(?=: )/g) ?? [];
+      expect(labels.length).toBeGreaterThan(0);
+      for (const label of labels) {
+        expect(Object.keys(exhibitIds)).toContain(label);
+        expect(source).toContain(`id="${exhibitIds[label]}"`);
+        named.add(label);
+      }
+    }
+    expect([...named].sort()).toEqual(Object.keys(exhibitIds).sort());
+    for (const [id, entries] of Object.entries(EXHIBIT_NOTES)) {
       expect(source).toContain(`id="${id}"`);
-      for (const entry of entries) expect(entry.why).not.toMatch(/\d+\.\d+/);
+      for (const entry of entries) {
+        expect(entry.why).not.toMatch(/\d+\.\d+/);
+        // The Challenge card's sentence is the one that closes that source's note.
+        expect(READING_LIST.find((record) => record.doi === entry.paper)?.note.endsWith(entry.why)).toBe(true);
+      }
     }
   });
 
   it('renders visible DOI text that exactly matches each DOI href', () => {
-    const markup = readingSectionMarkup();
-    expect(markup).toContain('Further reading');
-    for (const paper of Object.values(READING_DATA.papers)) {
-      if ('doi' in paper) expect(markup).toContain(`href="https://doi.org/${paper.doi}">doi:${paper.doi}</a>`);
-      else expect(markup).toContain(`href="${paper.url}">Official source (no DOI)</a>`);
+    expect(generated).toContain('Further reading</h2>');
+    for (const record of READING_LIST) {
+      const attributes = 'target="_blank" rel="noopener noreferrer"';
+      if (record.doi) expect(generated).toContain(`href="https://doi.org/${record.doi}" ${attributes}>doi:${record.doi}</a>`);
+      else expect(generated).toContain(`href="${record.officialSource}" ${attributes}>Official source (no DOI)</a>`);
     }
   });
 });

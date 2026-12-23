@@ -18,7 +18,6 @@ import {
   utf8ToBytes,
 } from './bytes';
 import { asconHash256 } from './hash';
-import { readingSectionMarkup } from './reading';
 import {
   addConstant,
   diffusion,
@@ -35,6 +34,7 @@ import * as nonceExhibit from './ui/noncereuse';
 import * as quizExhibit from './ui/quiz';
 import * as sboxScope from './ui/sboxscope';
 import { applyParamsFromUrl, buildShareUrl } from './ui/share';
+import { stripHtml, wireStrip } from './ui/strip';
 import * as xofExhibit from './ui/xofexhibit';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -65,6 +65,7 @@ app.innerHTML = `
     </aside>
   </header>
   <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
+  ${stripHtml()}
 
   <main id="main-content" class="layout">
     <section class="panel" id="exhibit-sponge">
@@ -234,14 +235,6 @@ Measure energy per byte and evaluate timing, power and electromagnetic leakage o
       <p role="status">Loading Challenge…</p>
     </section>
   </main>
-
-  <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title"></section>
-
-  <footer class="footer">
-    <p class="footer-links">Related demos: <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" target="_blank" rel="noopener noreferrer">AES modes and AEAD for comparison with lightweight crypto</a> · <a href="https://systemslibrarian.github.io/crypto-lab-aegis-gate/" target="_blank" rel="noopener noreferrer">high-performance AES-based AEAD</a> · <a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/" target="_blank" rel="noopener noreferrer">ARX stream cipher used in lightweight contexts</a> · <a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/" target="_blank" rel="noopener noreferrer">modern hash functions including sponge-based SHA3</a> · <a href="https://systemslibrarian.github.io/crypto-lab-hash-zoo/" target="_blank" rel="noopener noreferrer">hash constructions including Merkle-Damgård and sponge</a></p>
-    <p>"Whether therefore ye eat, or drink, or whatsoever ye do, do all to the glory of God."</p>
-    <p>1 Corinthians 10:31</p>
-  </footer>
 `;
 
 const challengeNode = document.getElementById('challenge');
@@ -280,10 +273,6 @@ function activateChallengeHash(): void {
 }
 activateChallengeHash();
 window.addEventListener('hashchange', activateChallengeHash);
-
-const reading = document.getElementById('lecture-reading');
-if (!reading) throw new Error('Further reading host is missing.');
-reading.innerHTML = readingSectionMarkup();
 
 function byId<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id) as T | null;
@@ -733,3 +722,4 @@ themeToggle.addEventListener('click', () => {
 
 applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
 renderState('Ready. Click initialize to begin.');
+wireStrip();
