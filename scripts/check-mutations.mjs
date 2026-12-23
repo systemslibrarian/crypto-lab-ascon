@@ -103,10 +103,53 @@ const cases = [
     command: unit('does not award a missing capture'),
     owningTests: ['does not award a missing capture, random return or one-byte near miss'],
   },
+  {
+    name: 'capture accepts an empty argument list',
+    before: "if (argument !== null) throw new TypeError('Call capture(None).');",
+    after: "if (argument !== null && !Array.isArray(argument)) throw new TypeError('Call capture(None).');",
+    command: unit('rejects invalid calls'),
+    owningTests: ['rejects invalid calls, wrong return schemas and a second capture by actual cause'],
+  },
+  {
+    name: 'checker accepts seventeen bytes',
+    before: "return readBytes(raw, 'recover(oracle)', { exact: TARGET_BYTES });",
+    after: "return readBytes(raw, 'recover(oracle)', raw.length === TARGET_BYTES + 1 ? {} : { exact: TARGET_BYTES }).subarray(0, TARGET_BYTES);",
+    command: unit('rejects invalid calls'),
+    owningTests: ['rejects invalid calls, wrong return schemas and a second capture by actual cause'],
+  },
+  {
+    name: 'fresh-nonce game reuses the first nonce',
+    before: "const targetNonce = mode === 'fresh' ? fresh(platform, 16) : nonce;",
+    after: "const targetNonce = nonce;",
+    command: unit('against fresh nonces'),
+    owningTests: ['loses with the solution minus its idea and against fresh nonces'],
+  },
+  {
+    name: 'fresh-nonce loss no longer names the nonce',
+    before: "? 'The returned bytes do not match the hidden 16-byte target plaintext. Each message had its own nonce, so the known pair tells you nothing about the target.'",
+    after: "? 'The returned bytes do not match the hidden 16-byte target plaintext.'",
+    command: unit('against fresh nonces'),
+    owningTests: ['loses with the solution minus its idea and against fresh nonces'],
+  },
+  {
+    name: 'page secrets come from Math.random',
+    before: 'randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),',
+    after: 'randomBytes: (length) => Uint8Array.from({ length }, () => Math.floor(Math.random() * 256)),',
+    command: unit('draws page secrets with crypto.getRandomValues'),
+    owningTests: ['draws page secrets with crypto.getRandomValues, fresh in every game'],
+  },
+  {
+    name: 'fresh-nonce exercise plays the same-nonce game',
+    file: 'src/student-challenge.ts',
+    before: "createGame: () => createAsconChallenge(undefined, 'fresh'),",
+    after: 'createGame: () => createAsconChallenge(),',
+    command: unit('wins fresh page games'),
+    owningTests: ['wins fresh page games with the solution idea and loses the fresh-nonce exercise'],
+  },
 ];
 
-const sourceFile = 'src/ascon-challenge.ts';
-if (spawnSync('git', ['diff', '--exit-code', 'HEAD', '--', sourceFile, 'src', 'e2e', 'scripts'], { encoding: 'utf8' }).status !== 0) {
+const defaultSourceFile = 'src/ascon-challenge.ts';
+if (spawnSync('git', ['diff', '--exit-code', 'HEAD', '--', defaultSourceFile, 'src', 'e2e', 'scripts'], { encoding: 'utf8' }).status !== 0) {
   throw new Error('Commit source before mutation checks.');
 }
 
@@ -117,6 +160,7 @@ mkdirSync('mutation-logs', { recursive: true });
 
 for (const testCase of cases) {
   pass(testCase.command, `${testCase.name}: baseline test`);
+  const sourceFile = testCase.file ?? defaultSourceFile;
   const original = readFileSync(sourceFile, 'utf8');
   let mutant;
   try {

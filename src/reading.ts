@@ -58,8 +58,8 @@ export const READING_DATA = {
       { paper: 'sideChannel', why: 'The ARMv7-M and STM32F4 experiments show why a bitsliced design still needs implementation- and device-specific leakage evaluation.' },
     ],
     challenge: [
-      { paper: 'standard', why: 'Algorithm 3 shows the first plaintext block combined with the rate before p8, which makes this one-block nonce-reuse recovery exact.' },
-      { paper: 'misuse', why: 'The nonce-misuse paper supplies the broader attack setting; this Challenge deliberately exposes neither tags nor its state-recovery conditions.' },
+      { paper: 'standard', why: 'Algorithm 3 XORs each plaintext block into the rate and only then applies p8. With the same key, nonce and associated data, the first block of both messages gets the same mask, so this one-block recovery is exact.' },
+      { paper: 'misuse', why: 'The paper attacks Ascon-128, the version before the standard, with reused nonces: it recovers the hidden capacity part of the state with about 2^40 chosen messages and leaves key recovery and forgery open. This Challenge shows only the simpler first-block leak and never shows a tag.' },
     ],
     'exhibit-compare': [
       { paper: 'commitment', why: 'Section 4 gives zero-padded committing-attack examples and the qualifications needed before transferring them to standardized Ascon.' },

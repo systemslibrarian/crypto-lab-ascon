@@ -1,7 +1,7 @@
 # crypto-lab-ascon
 
 ## What It Is
-Browser-based demo of Ascon, the NIST Lightweight Cryptography Standard (NIST SP 800-232, 2025). It implements three of its four standardized algorithms — Ascon-AEAD128 authenticated encryption, Ascon-Hash256, and Ascon-XOF128 (the fourth, Ascon-CXOF128, is not covered) — from the specification using real bitwise arithmetic with no external crypto libraries. All 64-bit operations use BigInt for precision. The sponge construction, S-box, and linear diffusion layer are implemented directly from the spec and tested against the [Ascon design team’s reference vectors](https://github.com/ascon/ascon-c). The interactive sponge exhibit renders the actual 320 bits of live state — every square is a real bit — so you can watch the permutation diffuse the state toward ~50% density rather than trusting a decorative bar. The final Challenge runs student-written Python against fresh one-block nonce-reuse games and measures exact target recovery.
+Browser-based demo of Ascon, the NIST Lightweight Cryptography Standard (NIST SP 800-232, 2025). It implements three of its four standardized algorithms — Ascon-AEAD128 authenticated encryption, Ascon-Hash256, and Ascon-XOF128 (the fourth, Ascon-CXOF128, is not covered) — from the specification using real bitwise arithmetic with no external crypto libraries. All 64-bit operations use BigInt for precision. The sponge construction, S-box, and linear diffusion layer are implemented directly from the spec and tested against the [Ascon design team’s reference vectors](https://github.com/ascon/ascon-c). The interactive sponge exhibit renders the actual 320 bits of live state — every square is a real bit — so you can watch the permutation diffuse the state toward ~50% density rather than trusting a decorative bar. The final Challenge runs your own Python program against fresh one-block games: with a repeated nonce it recovers a hidden block exactly, and with a fresh nonce for each message the same program fails.
 
 ## Exhibits
 1. **The Sponge Construction** — the live 320-bit state, steppable per round *and per layer* (add-constant → S-box → linear diffusion) with the bits each step touched flashing gold; a four-step AEAD walkthrough driving the exact production functions, with ordering guardrails that teach instead of failing silently; and an **S-box microscope** — highlight any of the 64 bit-columns in the live grid and toggle the 5 inputs of the real bitsliced `sbox()` code (no lookup table exists to consult).
@@ -14,7 +14,20 @@ Browser-based demo of Ascon, the NIST Lightweight Cryptography Standard (NIST SP
 8. **Why Ascon for IoT?** — the constrained-device scenario that motivated the standard.
 9. **Benchmark — honestly** — race this BigInt build against your browser's native `crypto.subtle` AES-GCM and SHA-256, and lose by ~2–3 orders of magnitude, which is exactly the point being taught.
 10. **Check Yourself** — a five-question quiz where every answer is verifiable by doing something in the exhibits above.
-11. **Challenge** — write `recover(oracle) -> bytes` in Python, use one known plaintext/ciphertext pair to cancel the deliberately reused first-block mask, and measure exact 16-byte target recovery across fresh keys, nonces, and messages. Tags are withheld, so this is neither a forgery claim nor a reproduction of later-block state recovery.
+11. **Challenge** — write `recover(oracle) -> bytes` in Python. Two exercises: *Same nonce* encrypts a known block and a secret target block with the same key and nonce, so one known plaintext/ciphertext pair is enough to recover the target with XOR; *Fresh nonce (the fix)* gives the target its own nonce, and the same program loses. See the Challenge section below.
+
+## Challenge: recover a block from a repeated nonce
+
+The panel at the end of the page runs your own Python program in the browser, in fresh games.
+
+- **What your program gets:** `oracle.capture(None)`, allowed exactly once per game. It returns `known_plaintext`, `known_ciphertext` and `target_ciphertext`, 16 bytes each. Each game makes a new random key, nonce, known message and target; each message is one 16-byte block with empty associated data. The key, the nonces and the tags are never shown.
+- **What it returns:** exactly 16 bytes, the hidden target plaintext.
+- **How a game is won:** `capture(None)` was called, and the 16 returned bytes equal the target exactly. A second capture, a wrong argument, a wrong return type, an error or the 4-second limit ends the game as an error, never as a win.
+- **Exercises:** `ascon-nonce-reuse` (same key and nonce for both messages) and `ascon-fresh-nonce` (the fix: the target gets its own random nonce).
+- **Predicted results:** the worked XOR program wins every same-nonce game. In the fresh-nonce games it, like any program without the key, wins with a chance of only 1 in 2^128 per game, so it loses. The starter returns 16 zero bytes and loses.
+- **Python kit:** `python/` (also offered as a download on the page) plays the same games on your own computer, with the same rules and messages, and needs nothing but Python 3.10 or newer: `python3 run_game.py starters/ascon_nonce_reuse.py`, then `python3 run_game.py solutions/ascon_nonce_reuse.py --exercise ascon-fresh-nonce`. Your program runs in a separate Python process, as on the page.
+
+A win shows only what this one-block game leaks. It does not find the key and does not forge a tag. In longer messages, the mask of a later block also depends on the earlier plaintext blocks ([NIST SP 800-232, Algorithm 3](https://doi.org/10.6028/NIST.SP.800-232)).
 
 ## When to Use It
 - Understanding why NIST needed a lightweight standard beyond AES.
@@ -62,14 +75,14 @@ npm run dev
 ## Build & Verify
 ```bash
 npm install
-npm test          # 44 unit tests, incl. the bundled Ascon reference AEAD, Hash and XOF vectors
+npm test          # 49 unit tests (incl. the bundled Ascon reference AEAD, Hash and XOF vectors), then 16 Python kit tests
 npm run build
-npm run test:a11y # 30 browser tests: claims, lifecycle, reading + axe in both themes
+npm run test:a11y # 32 browser tests: claims, Challenge, reading + axe in both themes
 npm run dev       # local dev server
 ```
-Correctness is the headline: 44 unit tests run every vector in the Ascon reference files `LWC_AEAD_KAT_128_128.txt`, `LWC_HASH_KAT_128_256.txt`, and `LWC_XOF_KAT_128_512.txt` through the relevant implementation, with independent Challenge fixtures and reading-data checks. Five native-Python tests cover the kit and its longer-than-one-block KAT. Thirty browser tests exercise the published claims, Challenge result lifecycle and fail-closed paths, Further reading, and axe scans in both palettes against the production build. The Pages workflow requires the unit tests, build and browser/accessibility suite before deployment; passing them is bounded evidence, not a security or accessibility certification.
+Correctness is the headline: 49 unit tests run every vector in the Ascon reference files `LWC_AEAD_KAT_128_128.txt`, `LWC_HASH_KAT_128_256.txt`, and `LWC_XOF_KAT_128_512.txt` through the relevant implementation, with independent Challenge fixtures and reading-data checks. Sixteen Python tests (run by `npm test`) cover the kit: its games, rules and messages, its separate process, and its longer-than-one-block KAT. Thirty-two browser tests exercise the published claims, both Challenge exercises, the Challenge result lifecycle and fail-closed paths, the panel layout, Further reading, and axe scans in both palettes against the production build. The Pages workflow requires the unit tests, build and browser/accessibility suite before deployment; passing them is bounded evidence, not a security or accessibility certification.
 
-The downloadable `python/` kit mirrors the browser game without dependencies. Run `python3 run_game.py solutions/recover_reuse.py --trials 20` inside that directory, or start from `starters/recover.py`. Its independent Ascon implementation is checked against published reference vectors, including a message longer than one rate block.
+The downloadable `python/` kit mirrors both browser games without dependencies. Run `python3 run_game.py solutions/ascon_nonce_reuse.py --trials 20` inside that directory, or start from `starters/ascon_nonce_reuse.py`. Its independent Ascon implementation is checked against published reference vectors, including a message longer than one rate block.
 
 The nonce-reuse lesson cites Charlotte Lefevre and Bart Mennink, [*SoK: Security of the Ascon Modes*](https://doi.org/10.46586/tosc.v2025.i1.138-210), for the distinction between confidentiality, authenticity and misuse models. It does not implement the paper's security games or transfer ideal-permutation bounds to this browser build.
 

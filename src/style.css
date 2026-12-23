@@ -113,7 +113,18 @@ a {
 }
 
 .challenge-panel {
+  /* The exhibits share a grid of up to three columns. The Challenge holds an
+     editor, a results table and a game record, so it takes the whole row
+     instead of one narrow column. */
+  grid-column: 1 / -1;
   min-height: 18rem;
+}
+
+/* The page makes every button full width. Inside the Challenge that pushed
+   "Restore starter" over the editor's label and squeezed the label into one
+   word per line, so the panel's buttons keep their own width. */
+#challenge button {
+  width: auto;
 }
 
 .lecture-reading {

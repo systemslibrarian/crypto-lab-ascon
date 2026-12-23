@@ -9,6 +9,12 @@ import { asconEncrypt } from './aead';
 export const TARGET_BYTES = 16;
 export const CAPTURE_BUDGET = 1;
 
+/**
+ * 'reused': both messages use the same key and nonce (the mistake).
+ * 'fresh': each message gets its own random nonce (the fix the standard asks for).
+ */
+export type AsconNonceMode = 'reused' | 'fresh';
+
 export interface AsconChallengePlatform {
   randomBytes(length: number): Uint8Array;
 }
@@ -26,17 +32,21 @@ function fresh(platform: AsconChallengePlatform, length: number): Uint8Array {
 }
 
 /**
- * One fresh, deliberately nonce-reused Ascon-AEAD128 recovery game. The two
- * messages are exactly one 16-byte rate block, so both first ciphertext
- * blocks use the same pre-p8 duplex mask. Tags and all secrets stay private.
+ * One fresh Ascon-AEAD128 recovery game. The two messages are exactly one
+ * 16-byte rate block. With mode 'reused' both use the same key and nonce, so
+ * both first ciphertext blocks use the same pre-p8 duplex mask. With mode
+ * 'fresh' the target gets its own random nonce, so the masks differ. Tags and
+ * all secrets stay private.
  */
 export function createAsconChallenge(
   platform: AsconChallengePlatform = webPlatform,
+  mode: AsconNonceMode = 'reused',
 ): StudentGame<Uint8Array> {
   const key = fresh(platform, 16);
   const nonce = fresh(platform, 16);
   const knownPlaintext = fresh(platform, TARGET_BYTES);
   const targetPlaintext = fresh(platform, TARGET_BYTES);
+  const targetNonce = mode === 'fresh' ? fresh(platform, 16) : nonce;
   const empty = new Uint8Array(0);
   const knownCiphertext = asconEncrypt({
     key,
@@ -46,7 +56,7 @@ export function createAsconChallenge(
   }).ciphertext;
   const targetCiphertext = asconEncrypt({
     key,
-    nonce,
+    nonce: targetNonce,
     associatedData: empty,
     plaintext: targetPlaintext,
   }).ciphertext;
@@ -89,8 +99,10 @@ export function createAsconChallenge(
         won,
         title: won ? 'Target block recovered' : 'Recovered bytes rejected',
         detail: won
-          ? 'The 16 returned bytes exactly match the hidden one-block plaintext encrypted under the reused nonce.'
-          : 'The returned bytes do not match the hidden 16-byte target plaintext.',
+          ? 'The 16 returned bytes exactly match the hidden target plaintext.'
+          : mode === 'fresh'
+            ? 'The returned bytes do not match the hidden 16-byte target plaintext. Each message had its own nonce, so the known pair tells you nothing about the target.'
+            : 'The returned bytes do not match the hidden 16-byte target plaintext.',
         record: { captured: true },
       };
     },

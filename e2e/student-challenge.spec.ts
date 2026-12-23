@@ -52,10 +52,48 @@ test.describe('Python Challenge', () => {
   test('published one-block reuse program reaches exact recovery while the random return does not', async ({ page }) => {
     await enter(page);
     await loadWorked(page);
+    const solution = await page.locator('#student-code').inputValue();
     expect(await runBatch(page, 12)).toBe(12);
     await expect(page.locator('#student-success')).toHaveText('100.00%');
+    await expect(page.locator('#student-trial')).toContainText('Target block recovered');
+    // Control: the same program without its idea (the known plaintext is never used) loses.
+    const control = solution.replace('mask = xor(capture["known_plaintext"], capture["known_ciphertext"])', 'mask = capture["known_ciphertext"]');
+    expect(control).not.toBe(solution);
+    await page.locator('#student-code').fill(control);
+    expect(await runBatch(page, 12)).toBe(0);
     await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    return bytes(16)\n');
     expect(await runBatch(page, 12)).toBe(0);
+    await expect(page.locator('#student-trial')).toContainText('Capture not requested');
+  });
+
+  test('the fresh-nonce exercise defeats the same published program', async ({ page }) => {
+    await enter(page);
+    await expect(page.locator('#student-exercise option')).toHaveText([
+      'Same nonce: recover the target',
+      'Fresh nonce (the fix)',
+    ]);
+    await page.locator('#student-exercise').selectOption('ascon-fresh-nonce');
+    await loadWorked(page);
+    await expect(page.locator('#student-code')).toHaveValue(/mask = xor\(capture\["known_plaintext"\], capture\["known_ciphertext"\]\)/);
+    expect(await runBatch(page, 10)).toBe(0);
+    await expect(page.locator('#student-trial')).toContainText('Each message had its own nonce');
+  });
+
+  test('the panel takes the whole row at 1280 px and does not scroll sideways at 380 px', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await enter(page);
+    const panel = await page.locator('#challenge').boundingBox();
+    const main = await page.locator('main').boundingBox();
+    expect(panel!.width).toBeGreaterThan(main!.width * 0.95);
+    // The editor's label and its hint must not be squeezed or covered by "Restore starter".
+    const label = await page.locator('#student-code-label').boundingBox();
+    const hint = await page.locator('#student-code-help').boundingBox();
+    const reset = await page.locator('#student-reset').boundingBox();
+    expect(label!.width).toBeGreaterThan(150);
+    expect(hint!.height).toBeLessThan(80);
+    expect(reset!.x).toBeGreaterThanOrEqual(hint!.x + hint!.width);
+    await page.setViewportSize({ width: 380, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicate submissions are ignored', async ({ page }) => {
@@ -85,6 +123,9 @@ test.describe('Python Challenge', () => {
     for (const [source, message] of [
       ['def recover(oracle) -> bytes:\n    return "not bytes"\n', 'must return bytes'],
       ['def recover(oracle) -> bytes:\n    oracle.capture(None)\n    oracle.capture(None)\n    return bytes(16)\n', 'Over budget'],
+      ['def recover(oracle) -> bytes:\n    try:\n        oracle.capture(1)\n    except Exception:\n        pass\n    return bytes(16)\n', 'Call capture(None)'],
+      ['def recover(oracle) -> bytes:\n    oracle.capture(None)\n    return list(bytes(16))\n', 'must return bytes'],
+      ['def recover(oracle) -> bytes:\n    oracle.capture(None)\n    return bytes(15)\n', 'exactly 16 bytes'],
       ["def recover(oracle) -> bytes:\n    raise ValueError('student boom')\n", 'student boom'],
     ] as const) {
       await page.locator('#student-code').fill(source);
