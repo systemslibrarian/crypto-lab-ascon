@@ -8,6 +8,14 @@
     "note": "Exhibit 1 — sponge and permutation: Sections 3–5 specify the 320-bit permutation, mode parameters and algorithms driven by the live state walkthrough. Challenge: Algorithm 3 XORs each plaintext block into the rate and only then applies p8. With the same key, nonce and associated data, the first block of both messages gets the same mask, so this one-block recovery is exact."
   },
   {
+    "label": "Original Ascon design paper",
+    "citation": "Christoph Dobraunig, Maria Eichlseder, Florian Mendel and Martin Schläffer, “Ascon v1.2: Lightweight Authenticated Encryption and Hashing,” Journal of Cryptology, 2021, vol. 34, article 33.",
+    "doi": "10.1007/s00145-021-09398-9",
+    "catalogId": "CL14401",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 1 — sponge and permutation: The designers’ own specification of Ascon-128 and Ascon-128a, the CAESAR portfolio’s primary choice for lightweight authenticated encryption, and of Ascon-Hash and Ascon-Xof, with a survey of the cryptanalysis and implementation results known at the time; Ascon-128 is the version that came before the standard’s Ascon-AEAD128 run in this lab."
+  },
+  {
     "label": "Security of the Ascon modes",
     "citation": "Charlotte Lefevre and Bart Mennink, “SoK: Security of the Ascon Modes,” IACR Transactions on Symmetric Cryptology, 2025, pp. 138–210.",
     "doi": "10.46586/tosc.v2025.i1.138-210",
@@ -24,6 +32,14 @@
     "note": "Exhibit 4 — nonce reuse: The paper studies a chosen two-block nonce-misuse attack on the older Ascon-128 setting; compare that scope with this exhibit’s smaller reused-mask prefix. Challenge: The paper attacks Ascon-128, the version before the standard, with reused nonces: it recovers the hidden capacity part of the state with about 2^40 chosen messages and leaves key recovery and forgery open. This Challenge shows only the simpler first-block leak and never shows a tag."
   },
   {
+    "label": "Key recovery on 7-round Ascon",
+    "citation": "Raghvendra Rohit, Kai Hu, Sumanta Sarkar and Siwei Sun, “Misuse-Free Key-Recovery and Distinguishing Attacks on 7-Round Ascon,” IACR Transactions on Symmetric Cryptology, 2021, pp. 130–155.",
+    "doi": "10.46586/tosc.v2021.i1.130-155",
+    "catalogId": "CL2217",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 1 — sponge and permutation: Without reusing nonces and within the designers’ data limit, a cube attack recovers the 128-bit key of Ascon cut to 7 of its 12 rounds with about 2^123 permutation calls and 2^64 data; the authors state this is far from threatening the full 12 rounds, a margin the diffusion display alone cannot show."
+  },
+  {
     "label": "Side-channel analysis of Ascon",
     "citation": "Léo Weissbart and Stjepan Picek, “Lightweight but Not Easy: Side-channel Analysis of the Ascon Authenticated Cipher on a 32-bit Microcontroller,” IACR Cryptology ePrint Archive, Report 2023/1598, 2023.",
     "doi": null,
@@ -33,6 +49,14 @@
     "catalogId": "CL3053",
     "checkedUtc": "2026-12-13",
     "note": "Exhibit 8 — constrained-device scope: The ARMv7-M and STM32F4 experiments show why a bitsliced design still needs implementation- and device-specific leakage evaluation."
+  },
+  {
+    "label": "Template attack on 32-bit Ascon",
+    "citation": "Shih-Chun You, Markus G. Kuhn, Sumanta Sarkar and Feng Hao, “Low Trace-Count Template Attacks on 32-bit Implementations of ASCON AEAD,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023, pp. 344–366.",
+    "doi": "10.46586/tches.v2023.i4.344-366",
+    "catalogId": "CL1746",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 8 — constrained-device scope: A template attack on power traces from an STM32 microcontroller running 32-bit Ascon-128 code recovers the key from one trace for an unmasked build compiled for size and succeeds over 90% of the time with 20 traces against a masked build, each after enumerating at most 2^24 key candidates, and programming style and compiler settings change the outcome, so leakage has to be measured on the target device, as this exhibit says."
   },
   {
     "label": "Generic committing attacks",

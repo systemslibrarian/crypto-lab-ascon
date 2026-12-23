@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-13",
-  "scope": "One record for each DOI in src/reading.json. The facts are those the lab already recorded when it verified the DOI metadata with Crossref on 13 December 2026; nothing was looked up again when the list moved to src/reading.json. The two IACR ePrint reports have no DOI record.",
+  "scope": "One record for each DOI in src/reading.json. The facts are those the lab already recorded when it verified the DOI metadata with Crossref on 13 December 2026; nothing was looked up again when the list moved to src/reading.json. The two IACR ePrint reports have no DOI record. The three records checked on 23 December 2026 were verified against OpenAlex, the source each record's metadataSource names.",
   "records": [
     {
       "doi": "10.6028/NIST.SP.800-232",
@@ -18,6 +18,22 @@
       "citation": "Meltem Sönmez Turan, Kerry A McKay, Donghoon Chang, Jinkeon Kang and John Kelsey, “Ascon-Based Lightweight Cryptography Standards for Constrained Devices,” NIST Special Publication 800-232, 2025.",
       "metadataSource": "Crossref",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1007/s00145-021-09398-9",
+      "title": "Ascon v1.2: Lightweight Authenticated Encryption and Hashing",
+      "authors": [
+        "Christoph Dobraunig",
+        "Maria Eichlseder",
+        "Florian Mendel",
+        "Martin Schläffer"
+      ],
+      "year": 2021,
+      "venue": "Journal of Cryptology",
+      "catalogId": "CL14401",
+      "citation": "Christoph Dobraunig, Maria Eichlseder, Florian Mendel and Martin Schläffer, “Ascon v1.2: Lightweight Authenticated Encryption and Hashing,” Journal of Cryptology, 2021, vol. 34, article 33.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s00145-021-09398-9",
+      "checkedUtc": "2026-12-23"
     },
     {
       "doi": "10.46586/tosc.v2025.i1.138-210",
@@ -49,6 +65,40 @@
       "citation": "Jules Baudrin, Anne Canteaut and Léo Perrin, “Practical Cube Attack against Nonce-Misused Ascon,” IACR Transactions on Symmetric Cryptology, 2022, pp. 120–144.",
       "metadataSource": "Crossref",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.46586/tosc.v2021.i1.130-155",
+      "title": "Misuse-Free Key-Recovery and Distinguishing Attacks on 7-Round Ascon",
+      "authors": [
+        "Raghvendra Rohit",
+        "Kai Hu",
+        "Sumanta Sarkar",
+        "Siwei Sun"
+      ],
+      "year": 2021,
+      "venue": "IACR Transactions on Symmetric Cryptology",
+      "pages": "130-155",
+      "catalogId": "CL2217",
+      "citation": "Raghvendra Rohit, Kai Hu, Sumanta Sarkar and Siwei Sun, “Misuse-Free Key-Recovery and Distinguishing Attacks on 7-Round Ascon,” IACR Transactions on Symmetric Cryptology, 2021, pp. 130–155.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tosc.v2021.i1.130-155",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.46586/tches.v2023.i4.344-366",
+      "title": "Low Trace-Count Template Attacks on 32-bit Implementations of ASCON AEAD",
+      "authors": [
+        "Shih-Chun You",
+        "Markus G. Kuhn",
+        "Sumanta Sarkar",
+        "Feng Hao"
+      ],
+      "year": 2023,
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems",
+      "pages": "344-366",
+      "catalogId": "CL1746",
+      "citation": "Shih-Chun You, Markus G. Kuhn, Sumanta Sarkar and Feng Hao, “Low Trace-Count Template Attacks on 32-bit Implementations of ASCON AEAD,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023, pp. 344–366.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2023.i4.344-366",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }
