@@ -159,7 +159,7 @@ test('XOF output length follows the slider and keeps the prefix property', async
   expect(at64.startsWith(at32)).toBe(true);
 
   await page.getByRole('button', { name: 'Compare With Ascon-Hash256' }).click();
-  await expect(page.locator('#xof-note')).toContainText('completely different digests');
+  await expect(page.locator('#xof-note')).toContainText('The algorithms use different initial values (IVs).');
 });
 
 test('lesson links restore the AEAD scenario from the URL', async ({ page }) => {
