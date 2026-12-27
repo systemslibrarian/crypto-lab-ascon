@@ -223,7 +223,7 @@ Measure energy per byte and evaluate timing, power and electromagnetic leakage o
         <li>RFID tag authentication</li>
         <li>Industrial IoT sensors</li>
         <li>Smart card communications</li>
-        <li>Embedded firmware update signing via Ascon-Hash256</li>
+        <li>Embedded firmware integrity checks against a trusted Ascon-Hash256 digest. Firmware signing requires a signature scheme.</li>
       </ul>
     </section>
 
@@ -543,8 +543,25 @@ writeRandomHex(aeadNonceInput, 16);
 aeadADInput.value = 'sensor-header';
 aeadPTInput.value = 'Meter reading: 29418 L';
 
-byId<HTMLButtonElement>('gen-key').addEventListener('click', () => writeRandomHex(aeadKeyInput, 16));
-byId<HTMLButtonElement>('gen-nonce').addEventListener('click', () => writeRandomHex(aeadNonceInput, 16));
+function invalidateAeadStatus(): void {
+  aeadStatus.textContent = aeadTagInput.value
+    ? 'Inputs changed. The ciphertext and tag still come from the previous run.'
+    : '';
+  aeadStatus.className = 'status neutral';
+}
+
+for (const input of [aeadKeyInput, aeadNonceInput, aeadADInput, aeadPTInput]) {
+  input.addEventListener('input', invalidateAeadStatus);
+}
+
+byId<HTMLButtonElement>('gen-key').addEventListener('click', () => {
+  writeRandomHex(aeadKeyInput, 16);
+  invalidateAeadStatus();
+});
+byId<HTMLButtonElement>('gen-nonce').addEventListener('click', () => {
+  writeRandomHex(aeadNonceInput, 16);
+  invalidateAeadStatus();
+});
 
 byId<HTMLButtonElement>('btn-encrypt').addEventListener('click', () => {
   try {

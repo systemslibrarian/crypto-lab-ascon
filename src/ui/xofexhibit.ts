@@ -48,7 +48,10 @@ export function wire(
     output.value = bytesToHex(asconXof128(utf8ToBytes(input.value), len));
   }
 
-  input.addEventListener('input', render);
+  input.addEventListener('input', () => {
+    note.textContent = '';
+    render();
+  });
   lenSlider.addEventListener('input', render);
 
   byId<HTMLButtonElement>('xof-vs-hash').addEventListener('click', () => {
@@ -58,9 +61,8 @@ export function wire(
     note.textContent =
       `Ascon-Hash256: ${hash}\n` +
       `XOF128[0:32]:  ${xof32}\n` +
-      `Same input, same 32-byte length — completely different digests. The two\n` +
-      `algorithms use different IVs on purpose (domain separation), so a value\n` +
-      `computed with one can never be confused with the other.`;
+      `Same input, same 32-byte length. The algorithms use different initial values (IVs).\n` +
+      `Record the algorithm name alongside the digest. The digest itself does not include it.`;
   });
 
   wireCopy('copy-xof', output);
