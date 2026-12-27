@@ -1,67 +1,139 @@
-name: Publish reviewed Ascon student corrections
+name: Deploy to GitHub Pages
 
 on:
   push:
+    branches: ['main']
+  pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    if: github.event.head_commit.message == 'Fix stale Ascon classroom results'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify reviewed source
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: No reviewed-release bypass in any workflow
+        # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
+        # "reviewed release" path swapped the ordinary gate for a narrower
+        # substitute, so a green Pages run proved nothing about the unit,
+        # accessibility or mutation suites. This step greps the CHECKOUT, which is
+        # the point of putting it here: the sweep that removed those paths greped
+        # working trees last fetched eleven days earlier, so it read 41 labs as
+        # clean whose pins were already upstream and left 19 more carrying a live
+        # bypass on main. An earlier version of this comment blamed the publisher
+        # for re-adding them within hours; that was this sweep's own stale-clone
+        # error, not a re-add. The bracket in each pattern stops this step matching
+        # its own source.
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "9314dd3d3af67996f9dd0b3c07c9e4bfd761e382"
-          git ls-files --stage -- ':!.github/workflows/deploy.yml' | sha256sum | cut -d ' ' -f 1 | grep -Fx '4c1cabe02299b67c35f4830308bb0d1c938fa6376b34d7027f86a3c53c11261b'
-      - uses: actions/setup-node@v7
+          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
+            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
+            exit 1
+          fi
+          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
+            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
+            exit 1
+          fi
+      - name: Setup Node
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci --ignore-scripts
-      - name: Ascon reference vectors and defensive functionality
-        run: npx vitest run test/bytes.test.ts test/hash.test.ts test/xof.test.ts test/aead.test.ts test/kat-full.test.ts src/reading.test.ts
-      - name: Build and save file checksums
-        run: |
-          npm run build
-          cd dist
-          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/ascon-build.sha256"
-      - run: npx playwright install --with-deps chromium
-      - name: Classroom behavior and accessibility
-        run: npx playwright test e2e/student-accuracy.spec.ts
-      - name: Verify tested files and record revision
-        run: |
-          cd dist
-          sha256sum -c "$RUNNER_TEMP/ascon-build.sha256"
-          printf '%s\n' "$GITHUB_SHA" > classroom-source.txt
-          find . -type f ! -name classroom-build.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > classroom-build.sha256
-          sha256sum -c classroom-build.sha256
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test (Ascon reference vectors)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E + accessibility gate (WCAG A/AA, axe-core)
+        run: npx playwright test
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/deploy-pages@v5
+      - name: Deploy to GitHub Pages
         id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Dependabot only. Runs after the gate above, so a bump can only merge itself
+  # if this lab's own tests, build and axe/e2e run went green on the PR.
+  # Majors are deliberately excluded -- the 2026-08-18 batch had to hold back 109
+  # bumps and they were overwhelmingly majors (@noble v2 dropped export subpaths,
+  # TypeScript 7, vitest 4), so those still want a human.
+  dependabot-auto-merge:
+    needs: build
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write   # required by the deploy dispatch; without it gh workflow run 403s
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      # Majors wait for a human. `needs:` above already required the whole gate
+      # to pass, and that gate judges whether a bump works far better than its
+      # version number does -- but a green gate is not consent to a breaking
+      # change, so a semver-major is left open for someone to look at. Minor and
+      # patch still merge themselves.
+      - name: Merge any bump whose gate went green
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        # Retry: a sibling PR merging first moves main underneath us and GitHub
+        # rejects with "Base branch was modified". That is benign, so try again
+        # rather than failing the run over a race.
+        run: |
+          merged=""
+          for attempt in 1 2 3; do
+            if gh pr merge --squash --delete-branch "$PR_URL"; then
+              merged=1
+              break
+            fi
+            echo "merge attempt $attempt failed; base branch may have moved - retrying"
+            sleep 15
+          done
+          if [ -z "$merged" ]; then
+            echo "::warning::gate passed but the merge did not land after 3 attempts;"
+            echo "::warning::leaving this PR open - Dependabot will rebase and retry."
+            exit 0
+          fi
+          # A merge made with GITHUB_TOKEN raises no push event -- GitHub suppresses
+          # them so workflows cannot retrigger themselves -- so deploy would never run
+          # and the site would keep serving the previous build. Ask for it explicitly;
+          # a workflow_dispatch through the API is not suppressed. The dispatched run
+          # is the same gate-then-deploy pipeline, so a bad merge still ships nothing.
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            || echo "::warning::deploy dispatch failed; run deploy.yml by hand"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
