@@ -70,7 +70,7 @@ npm run dev
 npm install
 npm test          # 49 unit tests (incl. the bundled Ascon reference AEAD, Hash and XOF vectors), then 16 Python kit tests
 npm run build
-npm run test:a11y # 32 browser tests: claims, Challenge, reading + axe in both themes
+npm run test:a11y # 34 browser tests: claims, Challenge, reading + axe in both themes
 npm run dev       # local dev server
 ```
 Correctness is the headline: 49 unit tests run every vector in the Ascon reference files `LWC_AEAD_KAT_128_128.txt`, `LWC_HASH_KAT_128_256.txt`, and `LWC_XOF_KAT_128_512.txt` through the relevant implementation, with independent Challenge fixtures and reading-data checks. Sixteen Python tests (run by `npm test`) cover the kit: its games, rules and messages, its separate process, and its longer-than-one-block KAT. Thirty-four browser tests exercise the published claims, both Challenge exercises, the Challenge result lifecycle and fail-closed paths, the panel layout, Further reading, and axe scans in both palettes against the production build. The Pages workflow requires the unit tests, build and browser/accessibility suite before deployment; passing them is bounded evidence, not a security or accessibility certification.
